@@ -4,18 +4,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loading LegalAI</title>
 <style>
-  body { background: #0b0f17; color: #abb9cd; font: 14px system-ui; margin: 0; }
-  main { width: min(520px, 86%); margin: min(20vh, 150px) auto; text-align: center; }
+  * { box-sizing: border-box; }
+  body { background: #0b0f17; color: #abb9cd; font: 14px system-ui; margin: 0;
+    display: grid; min-height: 100vh; grid-template-columns: 260px minmax(0, 1fr); }
+  aside { display: flex; flex-direction: column; padding: 0 12px 10px;
+    background: #10151f; border-right: 1px solid #223047; }
+  .sidebar-head, header { height: 52px; display: flex; align-items: center;
+    border-bottom: 1px solid #223047; }
+  .sidebar-head { justify-content: flex-end; }
+  header { padding: 0 24px; gap: 12px; }
+  main { width: min(520px, 86%); margin: min(18vh, 135px) auto 24px; text-align: center; }
   i { display: block; width: 80%; height: 22px; margin: 12px auto; border-radius: 999px;
     background: #243147; animation: pulse 1.7s ease-in-out infinite alternate; }
-  i:nth-of-type(2) { width: 60%; height: 15px; }
-  i:nth-of-type(3) { width: 100%; height: 84px; border-radius: 16px; }
-  i:nth-of-type(4) { width: 70%; height: 14px; }
+  .content-shapes i:nth-of-type(2) { width: 60%; height: 15px; }
+  .content-shapes i:nth-of-type(3) { width: 100%; height: 84px; border-radius: 16px; }
+  .content-shapes i:nth-of-type(4) { width: 70%; height: 14px; }
+  .sidebar-head i, .row i, header i, .profile i { margin: 0; }
+  .sidebar-head i, .row .icon { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+  .new-chat { width: 100%; height: 40px; border-radius: 10px; }
+  .nav-label { width: 72px; height: 8px; margin: 20px 4px 10px; }
+  .row, .profile { display: flex; align-items: center; gap: 10px; padding: 10px 6px; }
+  .row .text, .profile .text { width: 90px; height: 10px; }
+  .profile { margin-top: auto; border: 1px solid #223047; border-radius: 10px; }
+  .profile .avatar { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+  header i { width: 88px; height: 12px; }
+  header i:last-child { margin-left: auto; width: 48px; }
+  @media (max-width: 768px) {
+    body { grid-template-columns: minmax(0, 1fr); }
+    aside { display: none; }
+    header::before { content: ""; width: 18px; height: 12px; border-block: 2px solid #abb9cd; }
+  }
   @keyframes pulse { from { opacity: .5; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { i { animation: none; } }
 </style>
-<main role="status">
-  <p>Connecting to LegalAI…</p>
-  <div aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-</main>
+<aside aria-hidden="true">
+  <div class="sidebar-head"><i></i></div>
+  <i class="new-chat"></i>
+  <i class="nav-label"></i>
+  <div class="row"><i class="icon"></i><i class="text"></i></div>
+  <div class="row"><i class="icon"></i><i class="text"></i></div>
+  <div class="row"><i class="icon"></i><i class="text"></i></div>
+  <div class="row"><i class="icon"></i><i class="text"></i></div>
+  <i class="nav-label"></i>
+  <div class="row"><i class="icon"></i><i class="text"></i></div>
+  <div class="profile"><i class="avatar"></i><i class="text"></i></div>
+</aside>
+<div>
+  <header aria-hidden="true"><i></i><i></i></header>
+  <main role="status">
+    <p>Connecting to LegalAI…</p>
+    <div class="content-shapes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </main>
+</div>
 </html>
