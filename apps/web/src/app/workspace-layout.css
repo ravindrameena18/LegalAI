@@ -276,12 +276,11 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  gap: 12px;
+  gap: 6px;
   background: var(--topbar-bg);
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  padding: 3px 2px 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 5px;
   margin-bottom: 4px;
   scrollbar-width: thin;
   flex-shrink: 0;
@@ -291,14 +290,18 @@
   flex: 1 0 auto;
   gap: 6px;
   padding: 10px 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
   box-shadow: none;
   transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
-.analysis-workspace-container .analysis-tab.active { background: transparent; color: var(--ink); border-bottom-color: #3b82f6; }
+.analysis-workspace-container .analysis-tab.active {
+  background: rgb(59 130 246 / 13%);
+  color: var(--ink);
+  border-color: rgb(59 130 246 / 50%);
+}
+.analysis-workspace-container .analysis-tab:focus-visible { outline-offset: -3px; }
 .analysis-workspace-container .analysis-tab-badge { background: transparent; color: var(--muted); padding: 0; min-width: auto; }
 .analysis-workspace-container .analysis-tab-content { gap: 0; animation: none; }
 
