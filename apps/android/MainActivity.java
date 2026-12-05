@@ -13,12 +13,53 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import javax.net.ssl.HttpsURLConnection;
 
 public final class MainActivity extends Activity {
     private static final int PICK_FILE = 1;
     private WebView browser;
     private ValueCallback<Uri[]> upload;
     private String barTheme;
+    private volatile boolean destroyed;
+
+    private void openWorkspace() {
+        browser.loadUrl("file:///android_asset/startup.html");
+        new Thread(() -> {
+            long deadline = android.os.SystemClock.elapsedRealtime() + 65000;
+            while (!destroyed && android.os.SystemClock.elapsedRealtime() < deadline) {
+                HttpsURLConnection connection = null;
+                try {
+                    URL ready = new URL(new URL(ReleaseConfig.SITE_URL), "/workspace-ready.txt");
+                    connection = (HttpsURLConnection) ready.openConnection();
+                    connection.setConnectTimeout(6000);
+                    connection.setReadTimeout(6000);
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                            connection.getInputStream(), StandardCharsets.UTF_8))) {
+                        char[] marker = new char[24];
+                        int length = reader.read(marker, 0, marker.length);
+                        if (length > 0 && "legalai-workspace-ready".equals(new String(marker, 0, length).trim())) break;
+                    }
+                } catch (java.io.IOException ignored) {
+                    // Retry while the workspace is waking up.
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                android.os.SystemClock.sleep(2500);
+            }
+            runOnUiThread(() -> {
+                if (!destroyed) browser.loadUrl(ReleaseConfig.SITE_URL);
+            });
+        }, "LegalAI startup").start();
+    }
+
+    @Override protected void onDestroy() {
+        destroyed = true;
+        super.onDestroy();
+    }
     private final Runnable refreshBars = new Runnable() {
         @Override public void run() {
             browser.evaluateJavascript(
@@ -93,8 +134,9 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(browser);
-        if (state == null || browser.restoreState(state) == null) {
-            browser.loadUrl(ReleaseConfig.SITE_URL);
+        if (state == null || browser.restoreState(state) == null
+                || "file:///android_asset/startup.html".equals(browser.getUrl())) {
+            openWorkspace();
         }
         if (state == null) {
             if (Build.VERSION.SDK_INT >= 33

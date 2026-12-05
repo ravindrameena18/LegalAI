@@ -809,30 +809,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Page Content */}
         <main className="main-content">
           {isLoading && !user && !["/login", "/register"].includes(pathname || "") ? (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "50vh",
-                gap: "14px",
-                color: "var(--foreground-muted, #888)",
-              }}
-            >
-              <div
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  border: "2.5px solid rgba(120, 120, 120, 0.2)",
-                  borderTopColor: "var(--accent-color, #2563eb)",
-                  borderRadius: "50%",
-                  animation: "spin 0.8s linear infinite",
-                }}
-              />
-              <p style={{ fontSize: "13px", fontWeight: 500 }}>
-                {isHindi ? "सत्र सत्यापित किया जा रहा है..." : "Verifying workspace session..."}
-              </p>
+            <div className="startup-skeleton" role="status">
+              <span>{isHindi ? "कार्यक्षेत्र लोड हो रहा है…" : "Loading your workspace…"}</span>
+              <div className="startup-skeleton-shapes" aria-hidden="true">
+                <i /><i /><i /><i />
+              </div>
             </div>
           ) : (
             children

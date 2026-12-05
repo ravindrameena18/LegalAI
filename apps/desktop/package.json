@@ -15,7 +15,7 @@
     "appId": "com.legalai.desktop",
     "productName": "LegalAI",
     "artifactName": "LegalAI.exe",
-    "files": ["main.cjs", "site.json", "titlebar.html", "titlebar.cjs", "workspace-theme.cjs", "icon.png"],
+    "files": ["main.cjs", "site.json", "titlebar.html", "titlebar.cjs", "workspace-theme.cjs", "startup.html", "icon.png"],
     "directories": { "output": "../../dist" },
     "win": { "target": "nsis", "icon": "icon.png" },
     "publish": {

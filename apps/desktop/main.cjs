@@ -1,4 +1,5 @@
 const path = require("node:path");
+const { setTimeout: delay } = require("node:timers/promises");
 const { app, BrowserWindow, Menu, Notification, WebContentsView, ipcMain, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const { siteUrl } = require("./site.json");
@@ -140,6 +141,18 @@ app.whenReady().then(async () => {
     autoUpdater.checkForUpdates().catch(() => {});
   }
   try {
+    await contents.loadFile(path.join(__dirname, "startup.html"));
+    const deadline = Date.now() + 65000;
+    while (!window.isDestroyed() && Date.now() < deadline) {
+      try {
+        const response = await fetch(new URL("/workspace-ready.txt", site), { signal: AbortSignal.timeout(6000) });
+        if (response.ok && (await response.text()).trim() === "legalai-workspace-ready") break;
+      } catch {
+        // A sleeping service or offline connection may recover on the next attempt.
+      }
+      await delay(2500);
+    }
+    if (window.isDestroyed()) return;
     await contents.loadURL(site.href);
   } catch (error) {
     if (window.isDestroyed() || error.code === "ERR_ABORTED") return;
