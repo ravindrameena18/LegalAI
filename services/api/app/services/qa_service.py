@@ -293,6 +293,7 @@ async def ask_document_qa(
             system_instructions=SYSTEM_QA_PROMPT,
             user_instructions=f"USER QUESTION: {question.strip()}",
             document_context=pages_context,
+            quick_reply=True,
         )
 
         ai_res = await ai_provider.complete(ai_req)

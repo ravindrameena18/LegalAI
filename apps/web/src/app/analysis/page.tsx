@@ -709,7 +709,7 @@ function AnalysisContent() {
                       </div>
                       <p className="clause-explanation">{clause.explanation}</p>
                       <div className="verbatim-quote-box">
-                        <span className="quote-label">VERBATIM CONTRACT TEXT:</span>
+                        <span className="quote-label">VERBATIM SOURCE TEXT:</span>
                         <p>&ldquo;{clause.original_text}&rdquo;</p>
                       </div>
                       <div className="clause-card-footer">

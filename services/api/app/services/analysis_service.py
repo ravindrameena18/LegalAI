@@ -105,7 +105,7 @@ async def run_document_analysis(
 
     ai_request = AIRequest(
         system_instructions=SYSTEM_LEGAL_ANALYSIS_PROMPT,
-        user_instructions="Extract all 24 required sections. Adhere strictly to the requested JSON schema. Use 'Not found in the provided document.' whenever information is absent.",
+        user_instructions="Extract all 24 required sections. Identify every distinct substantive clause in the extracted text, even when it is unnumbered or the document is not a contract. Adhere strictly to the requested JSON schema. Use 'Not found in the provided document.' whenever information is absent, and only report missing terms relevant to this document type.",
         document_context=[formatted_content],
     )
 

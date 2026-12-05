@@ -1,6 +1,7 @@
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Protocol
 
 from app.core.config import get_settings
@@ -13,6 +14,7 @@ class AIRequest:
     system_instructions: str
     user_instructions: str
     document_context: Sequence[str]
+    quick_reply: bool = False
 
 
 @dataclass(frozen=True)
@@ -54,7 +56,7 @@ class AIServiceUnavailableError(AIException):
 
 
 class AITimeoutError(AIException):
-    def __init__(self, message: str = "Gemini API request timed out after 60 seconds. Please retry.") -> None:
+    def __init__(self, message: str = "Gemini took too long to respond. Please retry.") -> None:
         super().__init__(message, status_code=504, error_code="gateway_timeout")
 
 
@@ -73,6 +75,7 @@ class GeminiProvider:
         from google import genai
 
         self.model = model
+        self._preferred_model = model
         self._api_key = api_key
         # Never store or log api_key in plain attribute logs
         self._client = genai.Client(api_key=api_key)
@@ -94,70 +97,78 @@ class GeminiProvider:
             response_mime_type="application/json",
             temperature=0.0,  # Zero temperature for deterministic source-grounded legal accuracy
             seed=42,  # Deterministic seed for reproducible risk classification
-            max_output_tokens=8192,
+            max_output_tokens=2048 if request.quick_reply else 8192,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
 
-        models_to_try = [self.model]
-        for fallback in ["gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest"]:
-            if fallback not in models_to_try:
-                models_to_try.append(fallback)
+        models_to_try = list(dict.fromkeys([
+            self._preferred_model, "gemini-3.7-flash", self.model, "gemini-flash-latest",
+        ]))[:3]
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + (20 if request.quick_reply else 48)
+        last_exception: Exception = AITimeoutError()
+        for index, current_model in enumerate(models_to_try):
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                break
+            timeout = min(remaining, 7 if request.quick_reply else 15)
+            if index == len(models_to_try) - 1 or (index > 0 and current_model == "gemini-3.7-flash"):
+                timeout = remaining
+            model_config = config
+            if current_model.startswith("gemini-3") and "flash" in current_model:
+                model_config = config.model_copy(update={
+                    "thinking_config": types.ThinkingConfig(
+                        thinking_level="MINIMAL" if request.quick_reply else "LOW",
+                    ),
+                })
+            try:
+                response = await asyncio.wait_for(
+                    self._client.aio.models.generate_content(
+                        model=current_model,
+                        contents=full_prompt,
+                        config=model_config,
+                    ),
+                    timeout=timeout,
+                )
+                raw_text = response.text or "{}"
+                self._preferred_model = current_model
+                return AIResponse(content=raw_text, citations=())
+            except TimeoutError:
+                logger.warning("Gemini completion timed out on model %s", current_model)
+                last_exception = AITimeoutError()
+                continue
+            except errors.APIError as api_exc:
+                code = getattr(api_exc, "code", None)
+                raw_msg = str(getattr(api_exc, "message", api_exc))
+                if self._api_key and self._api_key in raw_msg:
+                    raw_msg = raw_msg.replace(self._api_key, "[REDACTED]")
 
-        last_exception: Exception | None = None
-        for current_model in models_to_try:
-            for attempt in range(2):
-                try:
-                    response = await asyncio.wait_for(
-                        self._client.aio.models.generate_content(
-                            model=current_model,
-                            contents=full_prompt,
-                            config=config,
-                        ),
-                        timeout=50.0,
-                    )
-                    raw_text = response.text or "{}"
-                    return AIResponse(content=raw_text, citations=())
-                except TimeoutError as exc:
-                    logger.warning("Gemini completion timed out on model %s (attempt %s)", current_model, attempt + 1)
-                    last_exception = AITimeoutError()
+                logger.warning("Gemini API error on model %s (code %s): %s", current_model, code, raw_msg)
+                if code == 404:
+                    last_exception = AIModelNotFoundError(current_model)
+                    continue
+                elif code in (401, 403):
+                    raise AIAuthenticationError() from api_exc
+                elif code == 429:
+                    last_exception = AIRateLimitError()
+                    continue
+                elif code == 503:
+                    last_exception = AIServiceUnavailableError()
+                    continue
+                else:
+                    last_exception = AIException(f"Gemini API error ({code}): {raw_msg}", status_code=502)
                     break
-                except errors.APIError as api_exc:
-                    code = getattr(api_exc, "code", None)
-                    raw_msg = str(getattr(api_exc, "message", api_exc))
-                    if self._api_key and self._api_key in raw_msg:
-                        raw_msg = raw_msg.replace(self._api_key, "[REDACTED]")
+            except Exception as exc:
+                if isinstance(exc, AIException):
+                    raise
+                clean_err = str(exc)
+                if self._api_key and self._api_key in clean_err:
+                    clean_err = clean_err.replace(self._api_key, "[REDACTED]")
+                logger.exception("Unexpected AI generation error on model %s: %s", current_model, clean_err)
+                last_exception = AIException(f"AI generation failed: {clean_err}", status_code=500)
+                break
 
-                    logger.warning("Gemini API error on model %s (code %s): %s", current_model, code, raw_msg)
-                    if code == 404:
-                        last_exception = AIModelNotFoundError(current_model)
-                        break
-                    elif code in (401, 403):
-                        raise AIAuthenticationError() from api_exc
-                    elif code == 429:
-                        last_exception = AIRateLimitError()
-                        break
-                    elif code == 503:
-                        last_exception = AIServiceUnavailableError()
-                        if attempt == 0:
-                            await asyncio.sleep(2.0)
-                            continue
-                        break
-                    else:
-                        last_exception = AIException(f"Gemini API error ({code}): {raw_msg}", status_code=502)
-                        break
-                except Exception as exc:
-                    if isinstance(exc, AIException):
-                        raise
-                    clean_err = str(exc)
-                    if self._api_key and self._api_key in clean_err:
-                        clean_err = clean_err.replace(self._api_key, "[REDACTED]")
-                    logger.exception("Unexpected AI generation error on model %s: %s", current_model, clean_err)
-                    last_exception = AIException(f"AI generation failed: {clean_err}", status_code=500)
-                    break
-
-        if last_exception:
-            raise last_exception
-        raise AIException("AI analysis could not be completed.", status_code=502)
+        raise last_exception
 
     def test_connection(self) -> dict[str, Any]:
         """
@@ -475,6 +486,11 @@ class MockAIProvider:
         }
 
 
+@lru_cache(maxsize=1)
+def _gemini_provider(api_key: str, model: str) -> GeminiProvider:
+    return GeminiProvider(api_key=api_key, model=model)
+
+
 def get_ai_provider() -> AIProvider:
     """
     Factory returning configured GeminiProvider if GEMINI_API_KEY exists,
@@ -484,6 +500,6 @@ def get_ai_provider() -> AIProvider:
     api_key = settings.resolved_gemini_api_key
 
     if api_key and api_key.strip():
-        return GeminiProvider(api_key=api_key.strip(), model=settings.resolved_gemini_model)
+        return _gemini_provider(api_key.strip(), settings.resolved_gemini_model)
 
     return UnconfiguredAIProvider(message="GEMINI_API_KEY is not configured.")
