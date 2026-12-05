@@ -40,16 +40,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-node@v4
         with:
-          dotnet-version: 8.0.x
+          node-version: '24'
       - shell: pwsh
+        working-directory: apps/desktop
         env:
           SITE_URL: ${{ needs.site.outputs.url }}
         run: |
-          'internal static class ReleaseConfig { public const string SiteUrl = "' + $env:SITE_URL + '"; }' |
-            Set-Content apps/desktop/ReleaseConfig.cs
-          dotnet publish apps/desktop/LegalAI.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+          @{siteUrl = $env:SITE_URL} | ConvertTo-Json -Compress | Set-Content -Encoding utf8 site.json
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --no-install electron-builder --win portable --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: windows

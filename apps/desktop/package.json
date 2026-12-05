@@ -1,0 +1,19 @@
+{
+  "name": "legalai-desktop",
+  "version": "1.0.1",
+  "private": true,
+  "description": "LegalAI desktop app",
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.legalai.desktop",
+    "productName": "LegalAI",
+    "artifactName": "LegalAI.exe",
+    "files": ["main.cjs", "site.json"],
+    "directories": { "output": "../../dist" },
+    "win": { "target": "portable", "signAndEditExecutable": false }
+  }
+}
