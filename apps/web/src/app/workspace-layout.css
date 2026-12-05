@@ -10,6 +10,7 @@
 .topbar-meta { white-space: nowrap; }
 .main-content { scrollbar-gutter: stable; }
 .sidebar .new-chat-btn { box-shadow: none; }
+.sidebar-top-bar-controls { justify-content: flex-end; }
 .support-contact-links { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .support-contact-links li { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .support-contact-links a { color: var(--ink); text-decoration: underline; overflow-wrap: anywhere; }

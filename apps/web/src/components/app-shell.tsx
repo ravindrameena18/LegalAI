@@ -85,6 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [recentChats, setRecentChats] = useState<StoredChatSession[]>([]);
   const [androidApp, setAndroidApp] = useState(false);
+  const [desktopApp, setDesktopApp] = useState(false);
   const [chatAction, setChatAction] = useState<StoredChatSession | null>(null);
   const [actionStep, setActionStep] = useState<"menu" | "rename" | "delete">("menu");
   const [chatName, setChatName] = useState("");
@@ -98,6 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
   useEffect(() => {
     setAndroidApp(/Android.*; wv\b/i.test(navigator.userAgent));
+    setDesktopApp(/\bElectron\//i.test(navigator.userAgent));
     return () => {
       if (hold.current) window.clearTimeout(hold.current.timer);
     };
@@ -286,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Modern Collapsible Sidebar */}
       <aside className={`sidebar ${mobileDrawerOpen ? "mobile-open" : ""}`}>
         {/* Top Header: Brand Logo & Collapse Trigger */}
-        <div className="sidebar-top-bar">
+        <div className={`sidebar-top-bar${desktopApp && !collapsed ? " sidebar-top-bar-controls" : ""}`}>
           {collapsed ? (
             <button
               type="button"
@@ -296,20 +298,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               title="Open sidebar"
             >
               <span className="brand-mark">
-                <SparklesIcon size={15} />
+                {androidApp ? <SparklesIcon size={15} /> : <SidebarCollapseIcon size={16} />}
               </span>
             </button>
           ) : (
             <>
-              <Link className="brand" href="/dashboard" title="LegalAI Home">
-                <span className="brand-mark">
+              {!desktopApp && <Link className="brand" href="/dashboard" title="LegalAI Home">
+                {androidApp && <span className="brand-mark">
                   <SparklesIcon size={15} />
-                </span>
+                </span>}
                 <span className="brand-copy">
                   LegalAI
                   <span className="brand-subtitle">{isHindi ? "दस्तावेज़ बुद्धिमत्ता" : "Document Intelligence"}</span>
                 </span>
-              </Link>
+              </Link>}
 
               {/* Desktop collapse toggle */}
               <button

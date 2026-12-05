@@ -6,7 +6,7 @@ import "./globals.css";
 import "./workspace-layout.css";
 
 export const metadata: Metadata = {
-  title: "LegalAI | Document intelligence",
+  title: "Document workspace",
   description: "AI-powered legal document analysis and decision support.",
 };
 
