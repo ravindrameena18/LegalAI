@@ -216,6 +216,27 @@
 .analysis-workspace-container .clause-card-footer { flex-wrap: wrap; gap: 8px 12px; }
 
 @media (max-width: 640px) {
+  .doc-library-toolbar .toolbar-filter-tabs { flex-wrap: wrap; }
+  .doc-library-list .doc-item-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .doc-library-list .doc-item-submeta { flex-wrap: wrap; gap: 4px 8px; }
+  .doc-library-list .doc-item-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    opacity: 1;
+  }
+  .doc-library-list .doc-row-action-btn {
+    min-height: 36px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
   .doc-context-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
