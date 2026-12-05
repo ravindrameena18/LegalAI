@@ -4,7 +4,11 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -14,11 +18,59 @@ public final class MainActivity extends Activity {
     private static final int PICK_FILE = 1;
     private WebView browser;
     private ValueCallback<Uri[]> upload;
+    private String barTheme;
+    private final Runnable refreshBars = new Runnable() {
+        @Override public void run() {
+            browser.evaluateJavascript(
+                "document.documentElement.dataset.theme",
+                value -> {
+                    if ("\"light\"".equals(value)) applySystemBars("light");
+                    else if ("\"dark\"".equals(value)) applySystemBars("dark");
+                    else if ("\"dark-navy\"".equals(value)) applySystemBars("dark-navy");
+                }
+            );
+            browser.postDelayed(this, 750);
+        }
+    };
+
+    private void applySystemBars(String theme) {
+        if (theme.equals(barTheme)) return;
+        barTheme = theme;
+        Window window = getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        boolean light = "light".equals(theme);
+        int darkBackground = "dark".equals(theme) ? 0xff101115 : 0xff0e131e;
+        window.setStatusBarColor(light ? 0xfffcfcfd : darkBackground);
+        window.setNavigationBarColor(light && Build.VERSION.SDK_INT >= 26 ? 0xfffcfcfd : darkBackground);
+        if (Build.VERSION.SDK_INT >= 28) window.setNavigationBarDividerColor(window.getNavigationBarColor());
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+        View decor = window.getDecorView();
+        int flags = decor.getSystemUiVisibility()
+            & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (light && Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        decor.setSystemUiVisibility(flags);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        browser.post(refreshBars);
+    }
+
+    @Override protected void onPause() {
+        browser.removeCallbacks(refreshBars);
+        super.onPause();
+    }
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        applySystemBars("dark-navy");
         browser = new WebView(this);
+        browser.setBackgroundColor(0xff0e131e);
         browser.getSettings().setJavaScriptEnabled(true);
         browser.getSettings().setDomStorageEnabled(true);
         browser.getSettings().setAllowFileAccess(false);
