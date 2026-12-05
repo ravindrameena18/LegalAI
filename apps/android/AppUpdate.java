@@ -2,6 +2,10 @@ package com.legalai.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -21,6 +25,7 @@ final class AppUpdate {
     private static final String RELEASES = "https://github.com/ravindrameena18/LegalAI/releases/";
     private static final String FILE = "legalai-update.apk";
     static final int INSTALL_PERMISSION = 2;
+    static final String OPEN_UPDATE = "com.legalai.app.OPEN_UPDATE";
     static final Uri UPDATE_URI = Uri.parse("content://com.legalai.app.update/" + FILE);
 
     static File apk(android.content.Context context) {
@@ -37,7 +42,10 @@ final class AppUpdate {
                 String checksum = release.getString("sha256");
                 if (!tag.matches("apps-(build-[0-9]+|v[0-9][A-Za-z0-9._-]*)") || !checksum.matches("[0-9a-f]{64}")) return;
                 download(activity, tag, checksum);
-                activity.runOnUiThread(() -> offerInstall(activity));
+                activity.runOnUiThread(() -> {
+                    notifyUpdate(activity);
+                    offerInstall(activity);
+                });
             } catch (Exception e) {
                 Log.w("LegalAI", "Update check failed", e);
             }
@@ -94,7 +102,30 @@ final class AppUpdate {
         }
     }
 
-    private static void offerInstall(Activity activity) {
+    private static void notifyUpdate(Activity activity) {
+        NotificationManager manager = activity.getSystemService(NotificationManager.class);
+        if (manager == null || (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled())) return;
+        String channelId = "legalai_updates";
+        Notification.Builder builder;
+        if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(new NotificationChannel(
+                channelId, "App updates", NotificationManager.IMPORTANCE_DEFAULT));
+            builder = new Notification.Builder(activity, channelId);
+        } else {
+            builder = new Notification.Builder(activity);
+        }
+        PendingIntent openApp = PendingIntent.getActivity(activity, 0,
+            new Intent(activity, MainActivity.class)
+                .setAction(OPEN_UPDATE)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        manager.notify(1, builder.setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("LegalAI update ready")
+            .setContentText("Open LegalAI to install the update.")
+            .setContentIntent(openApp).setAutoCancel(true).build());
+    }
+
+    static void offerInstall(Activity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         new AlertDialog.Builder(activity).setTitle("LegalAI update ready")
             .setMessage("Install the latest version, or continue using this version.")

@@ -1,10 +1,11 @@
 const path = require("node:path");
-const { app, BrowserWindow, Menu, WebContentsView, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, Menu, Notification, WebContentsView, ipcMain, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const { siteUrl } = require("./site.json");
 
 const site = new URL(siteUrl);
 if (site.protocol !== "https:") throw new Error("LegalAI requires an HTTPS URL.");
+app.setAppUserModelId("com.legalai.desktop");
 
 const titleBar = { color: "#0e131e", symbolColor: "#e5edf9", height: 44 };
 const themeColors = new Map([
@@ -16,6 +17,15 @@ const themeColors = new Map([
 app.whenReady().then(async () => {
   if (app.isPackaged) {
     autoUpdater.on("error", error => console.warn("LegalAI update:", error.message));
+    autoUpdater.on("update-downloaded", () => {
+      if (!Notification.isSupported()) return;
+      const notice = new Notification({
+        title: "LegalAI update ready",
+        body: "Close LegalAI to install the update.",
+        icon: path.join(__dirname, "icon.png")
+      });
+      notice.show();
+    });
     autoUpdater.checkForUpdates().catch(() => {});
   }
   Menu.setApplicationMenu(null);

@@ -96,7 +96,24 @@ public final class MainActivity extends Activity {
         if (state == null || browser.restoreState(state) == null) {
             browser.loadUrl(ReleaseConfig.SITE_URL);
         }
-        if (state == null) AppUpdate.check(this);
+        if (state == null) {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && !getPreferences(MODE_PRIVATE).getBoolean("notification_permission_requested", false)) {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("notification_permission_requested", true).apply();
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 3);
+            }
+            AppUpdate.check(this);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (AppUpdate.OPEN_UPDATE.equals(intent.getAction()) && AppUpdate.apk(this).isFile()) {
+            AppUpdate.offerInstall(this);
+        }
     }
 
     @Override
