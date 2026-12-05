@@ -1455,24 +1455,35 @@ export function ChatWorkspace({
                 <span style={{ fontSize: "12px", color: "var(--muted)" }}>
                   {language === "hi" ? "या कार्यक्षेत्र से चुनें:" : "or choose from workspace:"}
                 </span>
-                <select
-                  aria-label="Choose existing document"
-                  className="doc-switcher-select"
-                  defaultValue=""
-                  onChange={(e) => {
-                    const found = availableDocs.find((d) => d.id === e.target.value);
-                    if (found) handleSelectDocument(found);
+                <details
+                  className="workspace-document-picker"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" || !event.currentTarget.open) return;
+                    event.stopPropagation();
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary")?.focus();
                   }}
                 >
-                  <option value="" disabled>
+                  <summary>
                     {language === "hi" ? "दस्तावेज़ चुनें..." : "Select a document..."}
-                  </option>
-                  {availableDocs.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      📄 {d.name} ({d.page_count}p)
-                    </option>
-                  ))}
-                </select>
+                  </summary>
+                  <ul>
+                    {availableDocs.map((d) => (
+                      <li key={d.id}>
+                        <button type="button" onClick={(event) => {
+                          const picker = event.currentTarget.closest("details");
+                          if (picker) picker.open = false;
+                          handleSelectDocument(d);
+                        }}>
+                          {d.name} ({d.page_count}p)
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </div>
             );
           })()}
