@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/language-context";
 import "./globals.css";
+import "./workspace-layout.css";
 
 export const metadata: Metadata = {
   title: "LegalAI | Document intelligence",

@@ -1,0 +1,126 @@
+/* Keep headings and controls aligned across the shared workspace. */
+.topbar {
+  padding-inline: clamp(14px, 3vw, 28px);
+  background: var(--topbar-bg);
+  border-bottom-color: var(--line-subtle);
+  backdrop-filter: none;
+}
+
+.workspace-heading { font-size: 14px; white-space: nowrap; }
+.topbar-meta { white-space: nowrap; }
+.main-content { scrollbar-gutter: stable; }
+.sidebar .new-chat-btn { box-shadow: none; }
+
+.home-workspace-container .upload-dropzone-card {
+  flex-direction: row;
+  text-align: start;
+  justify-content: flex-start;
+  width: min(100%, 440px);
+  min-height: 0;
+  padding: 14px 18px;
+  gap: 14px;
+  border-style: solid;
+  border-radius: 12px;
+  font-family: inherit;
+}
+
+.home-workspace-container .upload-icon-circle { flex: 0 0 auto; margin: 0; }
+.home-workspace-container .empty-state-workspace-picker { flex-wrap: wrap; }
+
+.main-content :is(.analysis-workspace-container, .doc-library-container, .reports-page-container, .settings-page-container) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.doc-library-header,
+.reports-header-bar,
+.settings-header-bar {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.doc-library-toolbar {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+.toolbar-search-wrap { min-width: min(100%, 240px); }
+.reports-list-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.reports-list-grid .report-item-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+.analysis-page-header { align-items: center; gap: 14px 22px; margin-bottom: 12px; }
+.analysis-page-header h1 { font-size: clamp(23px, 3vw, 29px); margin: 0; }
+.analysis-header-controls { gap: 8px 12px; min-width: 0; max-width: 100%; }
+.analysis-header-controls .doc-select-label { min-width: 0; }
+.analysis-header-controls .doc-select { width: min(240px, 100%); min-width: 0; text-overflow: ellipsis; }
+.analysis-header-controls .primary-button { white-space: nowrap; }
+.analysis-header-controls .back-to-chat-btn { background: transparent; border-color: transparent; padding-inline: 8px; }
+
+.analysis-notice { color: var(--muted); font-size: 12px; line-height: 1.6; margin-bottom: 16px; }
+.analysis-notice summary { cursor: pointer; width: fit-content; }
+.analysis-notice p { max-width: 74ch; margin: 6px 0 0; }
+
+.analysis-workspace-container .analysis-tabs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  gap: 12px;
+  background: var(--topbar-bg);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 3px 2px 0;
+  margin-bottom: 4px;
+  scrollbar-width: thin;
+  flex-shrink: 0;
+}
+
+.analysis-workspace-container .analysis-tab {
+  flex: 1 0 auto;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.analysis-workspace-container .analysis-tab.active { background: transparent; color: var(--ink); border-bottom-color: #3b82f6; }
+.analysis-workspace-container .analysis-tab-badge { background: transparent; color: var(--muted); padding: 0; min-width: auto; }
+.analysis-workspace-container .analysis-tab-content { gap: 0; animation: none; }
+
+.analysis-workspace-container :is(.analysis-card, .clause-card, .covenant-card) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 20px 2px;
+}
+
+.analysis-workspace-container .card-heading { flex-wrap: wrap; gap: 8px 16px; }
+.analysis-workspace-container .card-heading .eyebrow { display: none; }
+.analysis-workspace-container .clause-card-footer { flex-wrap: wrap; gap: 8px 12px; }
+
+@media (max-width: 640px) {
+  .analysis-header-controls { width: 100%; }
+  .analysis-header-controls .doc-select-label { flex: 1 1 240px; }
+  .topbar-meta { gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-workspace-container .analysis-tab,
+  .reports-list-grid .report-item-card { transition: none; }
+}

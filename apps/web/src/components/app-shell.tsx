@@ -67,6 +67,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { user, isLoading, logout } = useAuth();
   const { t, isHindi } = useLanguage();
+  const pageTitles: Record<string, string> = {
+    documents: t("nav.documents"),
+    analysis: t("nav.analysis"),
+    compare: t("nav.compare"),
+    reports: t("nav.reports"),
+    research: t("nav.research"),
+    login: isHindi ? "साइन इन" : "Sign in",
+    register: isHindi ? "खाता बनाएँ" : "Create account",
+    settings: isHindi ? "सेटिंग्स" : "Settings",
+    help: isHindi ? "सहायता" : "Help",
+  };
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -672,23 +683,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <MenuIcon size={20} />
             </button>
-            <span className="topbar-breadcrumb">
-              <span className="workspace-heading">Workspace</span>
-              <span className="sep">/</span>
-              <span className="sub-title">
-                {pathname === "/" || pathname === "/dashboard"
-                  ? "AI Copilot"
-                  : pathname?.replace("/", "").toUpperCase() || "AI Copilot"}
-              </span>
+            <span className="workspace-heading">
+              {pageTitles[pathname?.split("/")[1] || ""] ?? "AI Copilot"}
             </span>
           </div>
 
           <div className="topbar-meta">
-            <div className="system-live-pill">
-              <span className="live-dot" />
-              <span>AI Ready</span>
-            </div>
-
             {user ? (
               <span className="role-meta-badge">
                 <strong>{user.role}</strong>
@@ -700,7 +700,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : (
               <span>Session required</span>
             )}
-            <span className="phase-badge">LEGALAI</span>
           </div>
         </header>
 

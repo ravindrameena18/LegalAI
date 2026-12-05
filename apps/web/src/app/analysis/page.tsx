@@ -197,25 +197,10 @@ function AnalysisContent() {
   return (
     <AppShell>
       <div className="analysis-workspace-container">
-        {/* Legal Mandatory Disclaimer Banner */}
-        <div className="legal-disclaimer-banner" role="alert">
-          <span className="disclaimer-icon">⚖️</span>
-          <div className="disclaimer-text">
-            <strong>{t("analysis.disclaimer_title")}</strong>
-            <p>
-              {t("analysis.disclaimer_text")}
-            </p>
-          </div>
-        </div>
-
       {/* Header & Document Switcher */}
       <div className="analysis-page-header">
         <div>
-          <span className="eyebrow">{t("analysis.eyebrow")}</span>
           <h1>{t("analysis.title")}</h1>
-          <p>
-            {t("analysis.subtitle")}
-          </p>
         </div>
 
         <div className="analysis-header-controls">
@@ -260,6 +245,11 @@ function AnalysisContent() {
           )}
         </div>
       </div>
+
+      <details className="analysis-notice">
+        <summary>{t("analysis.disclaimer_title")}</summary>
+        <p>{t("analysis.disclaimer_text")}</p>
+      </details>
 
       {/* Error / Missing API Key Banner */}
       {error && (
@@ -399,11 +389,10 @@ function AnalysisContent() {
               aria-labelledby="tab-overview"
             >
               {/* Executive Summary Surface */}
-              <div className="surface-card analysis-card" style={{ marginBottom: "20px" }}>
+              <div className="surface-card analysis-card">
                 <div className="card-heading">
                   <div>
-                    <span className="eyebrow">Section 1 & 2</span>
-                    <h2>Executive Summary & Agreement Type</h2>
+                    <h2>Executive Summary</h2>
                   </div>
                   <span className="format-tag format-docx" style={{ fontSize: "11px", padding: "4px 10px" }}>
                     {data.document_type}
@@ -413,7 +402,7 @@ function AnalysisContent() {
               </div>
 
               {/* Contracting Parties Table */}
-              <div className="surface-card analysis-card" style={{ marginBottom: "20px" }}>
+              <div className="surface-card analysis-card">
                 <div className="card-heading">
                   <div>
                     <span className="eyebrow">Section 3</span>

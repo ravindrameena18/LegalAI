@@ -1413,10 +1413,6 @@ export function ChatWorkspace({
           )}
 
           <div className="empty-state-header">
-            <div className="empty-state-badge">
-              <SparklesIcon size={14} className="text-blue-400" />
-              <span>{language === "hi" ? "लीगल एआई दस्तावेज़ कोपायलट" : "LegalAI Document Copilot"}</span>
-            </div>
             <h1 className="empty-state-title">
               {language === "hi" ? "मैं आपके कानूनी दस्तावेज़ में क्या सहायता कर सकता हूँ?" : "How can I help with your legal document?"}
             </h1>
@@ -1426,21 +1422,21 @@ export function ChatWorkspace({
           </div>
 
           {/* Central Upload Card */}
-          <div
+          <button
+            type="button"
             className="upload-dropzone-card"
             onClick={() => fileInputRef.current?.click()}
-            role="button"
-            tabIndex={0}
+            disabled={isUploading}
             aria-label="Upload document dropzone"
           >
-            <div className="upload-icon-circle">
+            <span className="upload-icon-circle">
               <UploadCloudIcon size={24} />
-            </div>
-            <div className="upload-text-group">
+            </span>
+            <span className="upload-text-group">
               <strong>{isUploading ? (language === "hi" ? "सत्यापन एवं अपलोडिंग..." : "Validating & Uploading...") : (language === "hi" ? "कानूनी दस्तावेज़ अपलोड करें" : "Upload Legal Document")}</strong>
               <small>{language === "hi" ? "समर्थित: PDF, DOCX, TXT" : "Supported: PDF, DOCX, TXT"}</small>
-            </div>
-          </div>
+            </span>
+          </button>
 
           {uploadError && (
             <div className="auth-error-banner" role="alert" style={{ maxWidth: "520px", margin: "14px auto" }}>
