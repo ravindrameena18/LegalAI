@@ -89,6 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [actionStep, setActionStep] = useState<"menu" | "rename" | "delete">("menu");
   const [chatName, setChatName] = useState("");
   const chatDialog = useRef<HTMLDialogElement>(null);
+  const chatAnchor = useRef<HTMLElement | null>(null);
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
   const heldChat = useRef<string | null>(null);
   const cancelHold = () => {
@@ -102,8 +103,33 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
-    if (chatAction && !chatDialog.current?.open) chatDialog.current?.showModal();
-  }, [chatAction]);
+    const dialog = chatDialog.current;
+    const anchor = chatAnchor.current;
+    if (!chatAction || !dialog || !anchor) return;
+    if (!dialog.open) dialog.showModal();
+    const position = () => {
+      const row = anchor.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop ?? 0;
+      const left = viewport?.offsetLeft ?? 0;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const right = left + (viewport?.width ?? window.innerWidth);
+      const margin = 12;
+      const gap = 8;
+      dialog.style.maxHeight = `${bottom - top - margin * 2}px`;
+      const height = dialog.offsetHeight;
+      const below = bottom - row.bottom - gap - margin;
+      const above = row.top - top - gap - margin;
+      const opensAbove = below < height && above > below;
+      dialog.dataset.side = opensAbove ? "above" : "below";
+      const y = opensAbove ? row.top - height - gap : row.bottom + gap;
+      dialog.style.top = `${Math.max(top + margin, Math.min(y, bottom - height - margin))}px`;
+      dialog.style.left = `${Math.max(left + margin, Math.min(row.left, right - dialog.offsetWidth - margin))}px`;
+    };
+    position();
+    window.visualViewport?.addEventListener("resize", position);
+    return () => window.visualViewport?.removeEventListener("resize", position);
+  }, [chatAction, actionStep]);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpDocsOpen, setIsHelpDocsOpen] = useState(false);
@@ -232,7 +258,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (latest) saveChatSession(latest, userId, preferences);
     chatDialog.current?.close();
   };
-  const openChatActions = (chat: StoredChatSession, title: string) => {
+  const openChatActions = (chat: StoredChatSession, title: string, anchor: HTMLElement) => {
+    chatAnchor.current = anchor;
     setActionStep("menu");
     setChatName(title);
     setChatAction(chat);
@@ -376,15 +403,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                           href={`/chat/${chat.id}`}
                           className={`recent-chat-link ${isActive ? "active" : ""}`}
                           title={chatTitle}
+                          data-hold-actions={androidApp || undefined}
+                          aria-haspopup={androidApp ? "dialog" : undefined}
                           onPointerDown={(event) => {
-                            if (!androidApp) return;
+                            if (!androidApp || !event.isPrimary || event.button !== 0) return;
+                            const anchor = event.currentTarget;
                             cancelHold();
                             heldChat.current = null;
                             hold.current = {
                               x: event.clientX, y: event.clientY,
                               timer: window.setTimeout(() => {
                                 heldChat.current = chat.id;
-                                openChatActions(chat, chatTitle);
+                                openChatActions(chat, chatTitle, anchor);
                               }, 500),
                             };
                           }}
@@ -394,7 +424,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                           onPointerUp={cancelHold}
                           onPointerLeave={cancelHold}
                           onPointerCancel={cancelHold}
-                          onContextMenu={(event) => { if (androidApp) event.preventDefault(); }}
+                          onContextMenu={(event) => {
+                            if (!androidApp) return;
+                            event.preventDefault();
+                            cancelHold();
+                            heldChat.current = chat.id;
+                            openChatActions(chat, chatTitle, event.currentTarget);
+                          }}
+                          onKeyDown={(event) => {
+                            if (androidApp && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) {
+                              event.preventDefault();
+                              openChatActions(chat, chatTitle, event.currentTarget);
+                            }
+                          }}
                           onClick={(event) => {
                             if (heldChat.current !== chat.id) return;
                             event.preventDefault();
@@ -407,11 +449,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           </span>
                           <span className="recent-chat-title">{chatTitle}</span>
                         </Link>
-                        {androidApp ? (
-                          <button type="button" className="android-chat-action-trigger"
-                            aria-label={isHindi ? "चैट के विकल्प" : "Chat actions"}
-                            onClick={() => openChatActions(chat, chatTitle)}>⋯</button>
-                        ) : <button
+                        {!androidApp && <button
                           type="button"
                           className="recent-chat-delete-trigger"
                           onClick={(e) => handleDeleteChat(e, chat.id)}
@@ -817,7 +855,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClose={() => setChatAction(null)}
           onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
           <section>
-            <h2>{chatAction.title || chatAction.documentName || "New Chat"}</h2>
             {actionStep === "menu" ? (
               <>
                 <button type="button" onClick={() => saveChatAction({ pinned: !chatAction.pinned })}>
@@ -831,6 +868,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 event.preventDefault();
                 if (chatName.trim()) saveChatAction({ customTitle: chatName.trim() });
               }}>
+                <h2>{isHindi ? "चैट का नाम बदलें" : "Rename chat"}</h2>
                 <input autoFocus aria-label={isHindi ? "चैट का नाम" : "Chat name"} value={chatName}
                   onChange={(event) => setChatName(event.target.value)} maxLength={120} required />
                 <button type="submit" disabled={!chatName.trim()}>{isHindi ? "सेव करें" : "Save"}</button>

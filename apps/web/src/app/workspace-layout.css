@@ -10,23 +10,18 @@
 .topbar-meta { white-space: nowrap; }
 .main-content { scrollbar-gutter: stable; }
 .sidebar .new-chat-btn { box-shadow: none; }
-.android-chat-action-trigger {
-  flex-shrink: 0;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  color: var(--muted);
-  background: transparent;
-  cursor: pointer;
-}
-.recent-chat-item-row:has(.android-chat-action-trigger) .recent-chat-link {
+.recent-chat-link[data-hold-actions] {
   user-select: none;
   -webkit-touch-callout: none;
+  touch-action: pan-y;
 }
 .android-chat-actions {
-  width: min(300px, calc(100vw - 32px));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(230px, calc(100vw - 24px));
   box-sizing: border-box;
+  overflow: auto;
   padding: 10px;
   color: var(--ink);
   background: var(--modal-bg);
@@ -34,7 +29,22 @@
   border-radius: 18px;
   box-shadow: var(--shadow-modal);
 }
-.android-chat-actions::backdrop { background: rgb(5 10 20 / 50%); backdrop-filter: blur(5px); }
+.android-chat-actions[data-side="above"] { transform-origin: bottom left; }
+.android-chat-actions[data-side="below"] { transform-origin: top left; }
+.android-chat-actions[open] { animation: chat-actions-in 170ms cubic-bezier(.2,.75,.25,1) both; }
+.android-chat-actions::backdrop {
+  background: rgb(5 10 20 / 50%);
+  backdrop-filter: blur(5px);
+  animation: chat-backdrop-in 170ms ease-out both;
+}
+@keyframes chat-actions-in {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes chat-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .android-chat-actions[open], .android-chat-actions::backdrop { animation: none; }
+}
 .android-chat-actions h2 { margin: 6px 10px 10px; font-size: 15px; overflow-wrap: anywhere; }
 .android-chat-actions p { margin: 8px 10px; }
 .android-chat-actions button, .android-chat-actions input {
