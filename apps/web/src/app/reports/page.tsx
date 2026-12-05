@@ -122,7 +122,6 @@ export default function ReportsPage() {
         {/* Header */}
         <div className="reports-header-bar">
           <div>
-            <span className="eyebrow">{language === "hi" ? "निर्यात एवं इंटेलिजेंस" : "Export & Intelligence"}</span>
             <h1 className="reports-title">{language === "hi" ? "कानूनी रिपोर्ट्स" : "Reports"}</h1>
             <p className="reports-subtitle">
               {language === "hi"
@@ -160,18 +159,19 @@ export default function ReportsPage() {
             <p>{language === "hi" ? "रिपोर्ट लोड हो रही हैं..." : "Loading generated reports..."}</p>
           </div>
         ) : filteredReports.length === 0 ? (
-          <div className="doc-empty-state">
-            <div className="empty-icon">📊</div>
-            <h3>{language === "hi" ? "अभी तक कोई रिपोर्ट नहीं बनाई गई" : "No reports generated yet"}</h3>
-            <p>
+          <section className="reports-empty-note">
+            <FileTextIcon size={22} />
+            <div>
+            <h2>{search.trim()
+              ? (language === "hi" ? "कोई रिपोर्ट नहीं मिली" : "No matching reports")
+              : (language === "hi" ? "अभी कोई रिपोर्ट नहीं है" : "No reports yet")}</h2>
+            {!search.trim() && <p>
               {language === "hi"
                 ? "आपके अपलोड किए गए दस्तावेज़ों पर Gemini AI विश्लेषण चलाने के बाद रिपोर्ट स्वचालित रूप से तैयार की जाती हैं।"
                 : "Reports are generated automatically after running Gemini AI analysis on your uploaded documents."}
-            </p>
-            <Link href="/analysis" className="primary-button-modern" style={{ margin: "0 auto" }}>
-              {language === "hi" ? "विश्लेषण कार्यक्षेत्र खोलें →" : "Run Analysis Workspace →"}
-            </Link>
-          </div>
+            </p>}
+            </div>
+          </section>
         ) : (
           <div className="reports-list-grid">
             {filteredReports.map((report) => (

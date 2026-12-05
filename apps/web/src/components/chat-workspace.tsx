@@ -1421,7 +1421,8 @@ export function ChatWorkspace({
             </p>
           </div>
 
-          {/* Central Upload Card */}
+          <div className="copilot-document-actions">
+          {/* Upload or select the document for this chat */}
           <button
             type="button"
             className="upload-dropzone-card"
@@ -1450,13 +1451,6 @@ export function ChatWorkspace({
             return (
               <div
                 className="empty-state-workspace-picker"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                  margin: "-12px auto 20px",
-                }}
               >
                 <span style={{ fontSize: "12px", color: "var(--muted)" }}>
                   {language === "hi" ? "या कार्यक्षेत्र से चुनें:" : "or choose from workspace:"}
@@ -1482,6 +1476,7 @@ export function ChatWorkspace({
               </div>
             );
           })()}
+          </div>
 
           {/* Quick prompt chips */}
           <div className="suggested-chips-section">

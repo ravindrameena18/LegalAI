@@ -11,21 +11,65 @@
 .main-content { scrollbar-gutter: stable; }
 .sidebar .new-chat-btn { box-shadow: none; }
 
-.home-workspace-container .upload-dropzone-card {
+.copilot-document-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(100%, 580px);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-bg);
+  margin-bottom: 18px;
+}
+
+.copilot-document-actions .upload-dropzone-card {
   flex-direction: row;
   text-align: start;
   justify-content: flex-start;
-  width: min(100%, 440px);
+  width: auto;
   min-height: 0;
-  padding: 14px 18px;
-  gap: 14px;
-  border-style: solid;
-  border-radius: 12px;
+  flex: 1 1 220px;
+  padding: 8px 10px;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 9px;
+  margin: 0;
   font-family: inherit;
 }
 
-.home-workspace-container .upload-icon-circle { flex: 0 0 auto; margin: 0; }
-.home-workspace-container .empty-state-workspace-picker { flex-wrap: wrap; }
+.copilot-document-actions .upload-icon-circle { flex: 0 0 auto; width: 36px; height: 36px; }
+.copilot-document-actions .empty-state-workspace-picker {
+  display: flex;
+  flex: 1 1 230px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+.copilot-document-actions select { flex: 1; min-width: 0; max-width: 100%; }
+.chat-empty-state-container .prompt-chip {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+}
+.chat-empty-state-container .prompt-chip:hover { background: var(--card-bg-hover); }
+
+.reports-empty-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 24px 2px;
+  color: var(--muted);
+}
+.reports-empty-note svg { flex-shrink: 0; }
+.reports-empty-note h2 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.reports-empty-note p { margin: 0; max-width: 60ch; line-height: 1.55; font-size: 14px; }
 
 .main-content :is(.analysis-workspace-container, .doc-library-container, .reports-page-container, .settings-page-container) {
   box-sizing: border-box;
