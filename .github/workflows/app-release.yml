@@ -66,6 +66,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
       - env:
           SITE_URL: ${{ needs.site.outputs.url }}
           APK_KEYSTORE: ${{ secrets.LEGALAI_APK_KEYSTORE }}
@@ -74,7 +76,6 @@ jobs:
           set -euo pipefail
           : "${APK_KEYSTORE:?Set the base64 signing keystore in LEGALAI_APK_KEYSTORE}"
           : "${APK_PASSWORD:?Set the signing password in LEGALAI_APK_PASSWORD}"
-          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
           tools="$ANDROID_HOME/build-tools/34.0.0"
           platform="$ANDROID_HOME/platforms/android-34/android.jar"
           mkdir -p build/classes build/dex dist
