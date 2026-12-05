@@ -51,7 +51,7 @@ app.whenReady().then(async () => {
     ["Edit", Menu.buildFromTemplate(["undo", "redo", "cut", "copy", "paste", "selectAll"]
       .map(role => ({ role })))],
     ["View", Menu.buildFromTemplate([
-      { role: "reload", click: () => contents.reload() },
+      { label: "Reload", click: () => contents.reload() },
       { label: "Zoom In", click: () => contents.setZoomLevel(contents.getZoomLevel() + 1) },
       { label: "Zoom Out", click: () => contents.setZoomLevel(contents.getZoomLevel() - 1) },
       { label: "Reset Zoom", click: () => contents.setZoomLevel(0) }
