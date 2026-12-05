@@ -1,5 +1,5 @@
 const path = require("node:path");
-const { app, BrowserWindow, Menu, WebContentsView, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, WebContentsView, ipcMain, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const { siteUrl } = require("./site.json");
 
@@ -63,7 +63,13 @@ app.whenReady().then(async () => {
     window.webContents.send("titlebar-theme", theme);
   };
   ipcMain.on("workspace-theme", syncTheme);
-  contents.on("will-navigate", allowNavigation);
+  contents.on("will-navigate", (event, url) => {
+    allowNavigation(event, url);
+    const target = event.url ?? url;
+    if (target === "mailto:gyrorishabh@gmail.com" || target === "https://wa.me/917976793694") {
+      shell.openExternal(target).catch(error => console.warn("LegalAI support link:", error.message));
+    }
+  });
   contents.on("will-redirect", allowNavigation);
   contents.setWindowOpenHandler(() => ({ action: "deny" }));
 

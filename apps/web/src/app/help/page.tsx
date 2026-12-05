@@ -1,5 +1,7 @@
 "use client";
 
+import { SupportContacts } from "@/components/support-contacts";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import {
@@ -563,13 +565,7 @@ export default function HelpPage() {
                 <p style={{ margin: "0 0 10px" }}>
                   {t("help_page.support_modal_desc")}
                 </p>
-                <div style={{ background: "var(--card-bg-subtle)", border: "1px solid var(--line)", borderRadius: "8px", padding: "12px" }}>
-                  <div style={{ fontSize: "12px", color: "var(--dim)", textTransform: "uppercase", marginBottom: "4px" }}>{t("help_page.support_status_label")}</div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#34d399", fontWeight: 500, fontSize: "13px" }}>
-                    <CheckCircleIcon size={14} />
-                    <span>{t("help_page.support_status_msg")}</span>
-                  </div>
-                </div>
+                <SupportContacts />
               </div>
 
               <div className="password-modal-actions">

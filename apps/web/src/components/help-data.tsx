@@ -110,6 +110,7 @@ export const HELP_NAV_GROUPS: HelpNavGroup[] = [
   {
     label: "SUPPORT",
     items: [
+      { id: "contact", label: "Contact Support", icon: ShieldAlertIcon, description: "Get in touch by email or WhatsApp." },
       {
         id: "privacy",
         label: "Privacy & Security",

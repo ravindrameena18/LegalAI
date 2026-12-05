@@ -189,7 +189,7 @@ export const en = {
   "help_page.contact_support": "Contact Support",
   "help_page.support_modal_title": "Contact Workspace Support",
   "help_page.support_modal_sub": "LegalAI Enterprise Assistance",
-  "help_page.support_modal_desc": "For technical inquiries, workspace provisioning, or document processing assistance, please reach out to your designated workspace administrator.",
+  "help_page.support_modal_desc": "Contact LegalAI support for help with your workspace or documents.",
   "help_page.support_status_label": "System Status",
   "help_page.support_status_msg": "All LegalAI AI & Document Services Operational",
   "help_page.close": "Close",

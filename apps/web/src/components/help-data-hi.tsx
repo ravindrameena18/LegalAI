@@ -82,6 +82,7 @@ export const HELP_NAV_GROUPS_HI: HelpNavGroup[] = [
   {
     label: "सहायता एवं संदर्भ",
     items: [
+      { id: "contact", label: "सहायता से संपर्क करें", icon: ShieldAlertIcon, description: "ईमेल या WhatsApp से संपर्क करें।" },
       {
         id: "privacy",
         label: "गोपनीयता एवं सुरक्षा",

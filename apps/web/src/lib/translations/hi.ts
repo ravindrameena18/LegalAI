@@ -191,7 +191,7 @@ export const hi: Record<TranslationKey, string> = {
   "help_page.contact_support": "सहायता से संपर्क करें",
   "help_page.support_modal_title": "कार्यक्षेत्र सहायता से संपर्क करें",
   "help_page.support_modal_sub": "LegalAI एंटरप्राइज़ सहायता",
-  "help_page.support_modal_desc": "तकनीकी पूछताछ, कार्यक्षेत्र प्रावधान या दस्तावेज़ प्रसंस्करण सहायता के लिए, कृपया अपने निर्दिष्ट कार्यक्षेत्र व्यवस्थापक से संपर्क करें।",
+  "help_page.support_modal_desc": "अपने कार्यक्षेत्र या दस्तावेज़ों से जुड़ी मदद के लिए LegalAI सहायता से संपर्क करें।",
   "help_page.support_status_label": "सिस्टम स्थिति",
   "help_page.support_status_msg": "सभी LegalAI AI और दस्तावेज़ सेवाएं चालू हैं",
   "help_page.close": "बंद करें",

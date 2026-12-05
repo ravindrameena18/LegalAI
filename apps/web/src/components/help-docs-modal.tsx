@@ -1,5 +1,7 @@
 "use client";
 
+import { SupportContacts } from "./support-contacts";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDownIcon,
@@ -199,6 +201,7 @@ export function HelpDocsModal({
 
           {/* Scrollable Content Body */}
           <div className="help-scroll-body">
+            {activeCategory === "contact" && <SupportContacts />}
             {/* Active Category Header Banner */}
             {currentCategoryObj && (
               <div className="help-category-header-banner">
