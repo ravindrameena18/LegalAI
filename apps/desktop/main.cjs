@@ -13,6 +13,7 @@ app.whenReady().then(async () => {
     width: 1200,
     height: 850,
     title: "LegalAI",
+    icon: path.join(__dirname, "icon.png"),
     minWidth: 540,
     backgroundColor: titleBar.color,
     titleBarStyle: "hidden",

@@ -47,6 +47,7 @@ jobs:
         working-directory: apps/desktop
         env:
           SITE_URL: ${{ needs.site.outputs.url }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           @{siteUrl = $env:SITE_URL} | ConvertTo-Json -Compress | Set-Content -Encoding utf8 site.json
           npm install --no-audit --no-fund
@@ -85,7 +86,8 @@ jobs:
           javac --release 8 -cp "$platform" -d build/classes apps/android/MainActivity.java build/ReleaseConfig.java
           find build/classes -name '*.class' -print > build/classes.txt
           "$tools/d8" --lib "$platform" --min-api 23 --output build/dex @build/classes.txt
-          "$tools/aapt2" link -I "$platform" --manifest apps/android/AndroidManifest.xml --version-code "$GITHUB_RUN_NUMBER" --version-name "1.0.$GITHUB_RUN_NUMBER" -o build/unsigned.apk
+          "$tools/aapt2" compile --dir apps/android/res -o build/resources.zip
+          "$tools/aapt2" link -I "$platform" --manifest apps/android/AndroidManifest.xml --version-code "$GITHUB_RUN_NUMBER" --version-name "1.0.$GITHUB_RUN_NUMBER" -o build/unsigned.apk build/resources.zip
           (cd build/dex && zip -q ../unsigned.apk classes.dex)
           "$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
           keystore="$RUNNER_TEMP/legalai.p12"
