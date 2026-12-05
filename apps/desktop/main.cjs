@@ -1,36 +1,85 @@
-const { app, BrowserWindow } = require("electron");
+const path = require("node:path");
+const { app, BrowserWindow, Menu, WebContentsView, ipcMain } = require("electron");
 const { siteUrl } = require("./site.json");
 
 const site = new URL(siteUrl);
 if (site.protocol !== "https:") throw new Error("LegalAI requires an HTTPS URL.");
 
+const titleBar = { color: "#0e131e", symbolColor: "#e5edf9", height: 44 };
+
 app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null);
   const window = new BrowserWindow({
     width: 1200,
     height: 850,
     title: "LegalAI",
+    minWidth: 540,
+    backgroundColor: titleBar.color,
+    titleBarStyle: "hidden",
+    titleBarOverlay: titleBar,
+    webPreferences: {
+      preload: path.join(__dirname, "titlebar.cjs"),
+      sandbox: true
+    }
+  });
+  const page = new WebContentsView({
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true
     }
   });
+  window.contentView.addChildView(page);
+  const resize = () => {
+    const [width, height] = window.getContentSize();
+    page.setBounds({ x: 0, y: titleBar.height, width, height: Math.max(0, height - titleBar.height) });
+  };
+  resize();
+  window.on("resize", resize);
 
   const allowNavigation = (event, url) => {
     const target = URL.parse(event.url ?? url);
     if (target?.origin !== site.origin) event.preventDefault();
   };
-  window.webContents.on("will-navigate", allowNavigation);
-  window.webContents.on("will-redirect", allowNavigation);
-  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  const contents = page.webContents;
+  contents.on("will-navigate", allowNavigation);
+  contents.on("will-redirect", allowNavigation);
+  contents.setWindowOpenHandler(() => ({ action: "deny" }));
 
+  const menus = new Map([
+    ["File", Menu.buildFromTemplate([{ role: "close" }])],
+    ["Edit", Menu.buildFromTemplate(["undo", "redo", "cut", "copy", "paste", "selectAll"]
+      .map(role => ({ role })))],
+    ["View", Menu.buildFromTemplate([
+      { role: "reload", click: () => contents.reload() },
+      { label: "Zoom In", click: () => contents.setZoomLevel(contents.getZoomLevel() + 1) },
+      { label: "Zoom Out", click: () => contents.setZoomLevel(contents.getZoomLevel() - 1) },
+      { label: "Reset Zoom", click: () => contents.setZoomLevel(0) }
+    ])],
+    ["Window", Menu.buildFromTemplate([
+      { role: "minimize" },
+      { label: "Maximize / Restore", click: () => window.isMaximized() ? window.unmaximize() : window.maximize() }
+    ])]
+  ]);
+  const openMenu = (event, label, x) => {
+    if (event.sender !== window.webContents || !Number.isInteger(x)) return;
+    contents.focus();
+    menus.get(label)?.popup({ window, x, y: titleBar.height });
+  };
+  ipcMain.on("titlebar-menu", openMenu);
+  window.on("closed", () => {
+    ipcMain.removeListener("titlebar-menu", openMenu);
+    if (!contents.isDestroyed()) contents.close();
+  });
+
+  await window.loadFile(path.join(__dirname, "titlebar.html"));
   try {
-    await window.loadURL(site.href);
+    await contents.loadURL(site.href);
   } catch (error) {
     if (window.isDestroyed() || error.code === "ERR_ABORTED") return;
     const message = `<title>LegalAI</title><h1>Could not connect to LegalAI</h1>
       <p>Check your internet connection and try again.</p><a href="${site.origin}">Try again</a>`;
-    await window.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(message)}`);
+    await contents.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(message)}`);
   }
 });
 

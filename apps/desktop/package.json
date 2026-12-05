@@ -1,6 +1,6 @@
 {
   "name": "legalai-desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "LegalAI desktop app",
   "main": "main.cjs",
@@ -12,7 +12,7 @@
     "appId": "com.legalai.desktop",
     "productName": "LegalAI",
     "artifactName": "LegalAI.exe",
-    "files": ["main.cjs", "site.json"],
+    "files": ["main.cjs", "site.json", "titlebar.html", "titlebar.cjs"],
     "directories": { "output": "../../dist" },
     "win": { "target": "portable", "signAndEditExecutable": false }
   }
