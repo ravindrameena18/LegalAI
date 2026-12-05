@@ -209,6 +209,15 @@ export function ChatWorkspace({
   });
 
   const [isAiThinking, setIsAiThinking] = useState(false);
+  const [isInstalledApp, setIsInstalledApp] = useState(false);
+  const [suggestionsDocument, setSuggestionsDocument] = useState<string | null>(null);
+  useEffect(() => {
+    const agent = navigator.userAgent;
+    setIsInstalledApp(/\bElectron\//i.test(agent) || (/Android/i.test(agent) && /; wv\b/i.test(agent)));
+  }, []);
+  const hasAskedQuestion = messages.some((message) => message.sender === "user");
+  const showDocSuggestions = !isInstalledApp || !hasAskedQuestion
+    || (activeDoc != null && suggestionsDocument === activeDoc.id);
   const [inspectedEvidence, setInspectedEvidence] = useState<EvidenceData | null>(null);
   const [deletedNotice, setDeletedNotice] = useState<string | null>(() => {
     if (
@@ -580,6 +589,7 @@ export function ChatWorkspace({
   // Conversational response synthesizer based on document pages and analysis structured data
   const handleSendMessage = async (queryText: string) => {
     if (!queryText.trim()) return;
+    setSuggestionsDocument(null);
 
     setDeletedNotice(null);
 
@@ -1549,7 +1559,7 @@ export function ChatWorkspace({
               ))}
 
               {isAiThinking && (
-                <div className="chat-message-row assistant-row">
+                <div className={`chat-message-row assistant-row${isInstalledApp ? " app-thinking-row" : ""}`}>
                   <div className="assistant-avatar">
                     <SparklesIcon size={16} />
                   </div>
@@ -1568,8 +1578,22 @@ export function ChatWorkspace({
           </div>
 
           {/* Suggested quick prompt chips for active doc */}
-          {activeDoc && (
-            <div className="active-doc-chips-row">
+          {activeDoc && isInstalledApp && hasAskedQuestion && !isAiThinking && (
+            <div className="app-suggestions-toggle">
+              <button
+                type="button"
+                className="mini-chip"
+                aria-expanded={showDocSuggestions}
+                onClick={() => setSuggestionsDocument(showDocSuggestions ? null : activeDoc.id)}
+              >
+                {showDocSuggestions
+                  ? (language === "hi" ? "सुझाव छिपाएँ" : "Hide suggestions")
+                  : (language === "hi" ? "सुझाव दिखाएँ" : "Show suggestions")}
+              </button>
+            </div>
+          )}
+          {activeDoc && showDocSuggestions && (
+            <div className={`active-doc-chips-row${isInstalledApp ? " app-doc-suggestions" : ""}`}>
               {currentDocChips.map((chipText, idx) => (
                 <button
                   key={idx}

@@ -10,6 +10,18 @@
 .topbar-meta { white-space: nowrap; }
 .main-content { scrollbar-gutter: stable; }
 .sidebar .new-chat-btn { box-shadow: none; }
+.app-thinking-row { margin-block-start: 12px; }
+.app-suggestions-toggle {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px clamp(16px, 4vw, 36px);
+  flex-shrink: 0;
+}
+.active-doc-chips-row.app-doc-suggestions {
+  max-height: min(24dvh, 11rem);
+  overflow-y: auto;
+  flex-shrink: 0;
+}
 
 .copilot-document-actions {
   display: flex;
