@@ -1,5 +1,6 @@
 const path = require("node:path");
 const { app, BrowserWindow, Menu, WebContentsView, ipcMain } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const { siteUrl } = require("./site.json");
 
 const site = new URL(siteUrl);
@@ -8,6 +9,10 @@ if (site.protocol !== "https:") throw new Error("LegalAI requires an HTTPS URL."
 const titleBar = { color: "#0e131e", symbolColor: "#e5edf9", height: 44 };
 
 app.whenReady().then(async () => {
+  if (app.isPackaged) {
+    autoUpdater.on("error", error => console.warn("LegalAI update:", error.message));
+    autoUpdater.checkForUpdates().catch(() => {});
+  }
   Menu.setApplicationMenu(null);
   const window = new BrowserWindow({
     width: 1200,

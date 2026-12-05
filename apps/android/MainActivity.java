@@ -44,6 +44,7 @@ public final class MainActivity extends Activity {
         if (state == null || browser.restoreState(state) == null) {
             browser.loadUrl(ReleaseConfig.SITE_URL);
         }
+        if (state == null) AppUpdate.check(this);
     }
 
     @Override
@@ -55,6 +56,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == AppUpdate.INSTALL_PERMISSION && android.os.Build.VERSION.SDK_INT >= 26
+                && getPackageManager().canRequestPackageInstalls() && AppUpdate.apk(this).isFile()) {
+            AppUpdate.install(this);
+        }
         if (requestCode == PICK_FILE && upload != null) {
             ValueCallback<Uri[]> callback = upload;
             upload = null;

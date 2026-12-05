@@ -9,6 +9,15 @@ on:
         type: string
   push:
     tags: ['apps-v*']
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'apps/desktop/**'
+      - '.github/workflows/app-release.yml'
+
+concurrency:
+  group: legalai-app-release
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -21,7 +30,7 @@ jobs:
     steps:
       - id: check
         env:
-          SITE_URL: ${{ inputs.site_url || vars.LEGALAI_SITE_URL }}
+          SITE_URL: ${{ inputs.site_url || vars.LEGALAI_SITE_URL || 'https://legalai-web-kzia.onrender.com' }}
         run: |
           python - <<'PY'
           import os, re, urllib.request
@@ -50,13 +59,18 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           @{siteUrl = $env:SITE_URL} | ConvertTo-Json -Compress | Set-Content -Encoding utf8 site.json
+          npm version "1.0.$env:GITHUB_RUN_NUMBER" --no-git-tag-version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm install --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npx --no-install electron-builder --win portable --x64 --publish never
+          npx --no-install electron-builder --win nsis --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/LegalAI.exe
+          path: |
+            dist/LegalAI.exe
+            dist/LegalAI.exe.blockmap
+            dist/latest.yml
           if-no-files-found: error
 
   android:
@@ -83,7 +97,7 @@ jobs:
           platform="$ANDROID_HOME/platforms/android-34/android.jar"
           mkdir -p build/classes build/dex dist
           printf 'package com.legalai.app; final class ReleaseConfig { static final String SITE_URL = "%s"; }\n' "$SITE_URL" > build/ReleaseConfig.java
-          javac --release 8 -cp "$platform" -d build/classes apps/android/MainActivity.java build/ReleaseConfig.java
+          javac --release 8 -cp "$platform" -d build/classes apps/android/*.java build/ReleaseConfig.java
           find build/classes -name '*.class' -print > build/classes.txt
           "$tools/d8" --lib "$platform" --min-api 23 --output build/dex @build/classes.txt
           "$tools/aapt2" compile --dir apps/android/res -o build/resources.zip
@@ -115,4 +129,7 @@ jobs:
         run: |
           tag="apps-build-${GITHUB_RUN_NUMBER}"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
-          gh release create "$tag" dist/LegalAI.exe dist/LegalAI.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LegalAI apps $GITHUB_RUN_NUMBER" --notes "Windows x64 and Android downloads for the hosted LegalAI website."
+          test -s dist/latest.yml
+          digest=$(sha256sum dist/LegalAI.apk | cut -d' ' -f1)
+          printf '{"versionCode":%s,"tag":"%s","sha256":"%s"}\n' "$GITHUB_RUN_NUMBER" "$tag" "$digest" > dist/android-update.json
+          gh release create "$tag" dist/LegalAI.exe dist/LegalAI.exe.blockmap dist/latest.yml dist/LegalAI.apk dist/android-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "LegalAI apps $GITHUB_RUN_NUMBER" --notes "Windows x64 and Android downloads for the hosted LegalAI website."

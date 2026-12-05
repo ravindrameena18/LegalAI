@@ -4,6 +4,9 @@
   "private": true,
   "description": "LegalAI desktop app",
   "main": "main.cjs",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
   "devDependencies": {
     "electron": "45.6.1",
     "electron-builder": "26.18.0"
@@ -14,6 +17,10 @@
     "artifactName": "LegalAI.exe",
     "files": ["main.cjs", "site.json", "titlebar.html", "titlebar.cjs", "icon.png"],
     "directories": { "output": "../../dist" },
-    "win": { "target": "portable", "icon": "icon.png" }
+    "win": { "target": "nsis", "icon": "icon.png" },
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/ravindrameena18/LegalAI/releases/latest/download"
+    }
   }
 }
