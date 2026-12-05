@@ -216,6 +216,25 @@
 .analysis-workspace-container .clause-card-footer { flex-wrap: wrap; gap: 8px 12px; }
 
 @media (max-width: 640px) {
+  .doc-context-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    height: auto;
+    min-height: 48px;
+    max-height: none;
+    flex: 0 0 auto;
+    padding: 8px 14px;
+  }
+  .doc-context-info { min-width: 0; flex: 1; }
+  .doc-context-title-wrap { flex-wrap: wrap; gap: 4px 8px; }
+  .doc-context-name { flex: 0 0 100%; max-width: 100%; }
+  .doc-context-meta { white-space: nowrap; }
+  .doc-context-actions { justify-content: flex-end; }
+  .doc-context-actions:has(.doc-switcher-dropdown) { grid-column: 1 / -1; min-width: 0; }
+  .doc-context-actions .doc-switcher-dropdown { min-width: 0; }
+  .doc-context-actions .doc-switcher-select { max-width: 100%; }
+  .doc-context-actions .context-action-btn-primary { flex-shrink: 0; white-space: nowrap; }
   .analysis-header-controls { width: 100%; }
   .analysis-header-controls .doc-select-label { flex: 1 1 240px; }
   .topbar-meta { gap: 8px; }
