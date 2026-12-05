@@ -13,6 +13,10 @@
   button { background: transparent; border: 0; color: #bccbe0; font: inherit; padding: 6px 9px;
     border-radius: 5px; cursor: pointer; }
   button:hover, button:focus-visible { background: #1c2a41; color: white; }
+  .updates { margin-left: auto; min-width: 0; white-space: nowrap; }
+  #update-status { display: block; overflow: hidden; text-overflow: ellipsis; }
+  #update-status[hidden] { display: none; }
+  #update-action { -webkit-app-region: no-drag; }
   [data-theme="dark"] body { background: #101115; }
   [data-theme="light"] { color-scheme: light; }
   [data-theme="light"] body { background: #fcfcfd; color: #182337; }
@@ -30,5 +34,9 @@
     <button type="button">View</button>
     <button type="button">Window</button>
   </nav>
+  <div class="updates">
+    <span id="update-status" role="status" hidden></span>
+    <button id="update-action" type="button" hidden></button>
+  </div>
 </header>
 </html>

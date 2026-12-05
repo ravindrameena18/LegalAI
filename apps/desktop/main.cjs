@@ -15,19 +15,6 @@ const themeColors = new Map([
 ]);
 
 app.whenReady().then(async () => {
-  if (app.isPackaged) {
-    autoUpdater.on("error", error => console.warn("LegalAI update:", error.message));
-    autoUpdater.on("update-downloaded", () => {
-      if (!Notification.isSupported()) return;
-      const notice = new Notification({
-        title: "LegalAI update ready",
-        body: "Close LegalAI to install the update.",
-        icon: path.join(__dirname, "icon.png")
-      });
-      notice.show();
-    });
-    autoUpdater.checkForUpdates().catch(() => {});
-  }
   Menu.setApplicationMenu(null);
   const window = new BrowserWindow({
     width: 1200,
@@ -104,13 +91,54 @@ app.whenReady().then(async () => {
     menus.get(label)?.popup({ window, x, y: titleBar.height });
   };
   ipcMain.on("titlebar-menu", openMenu);
+  let updateState = "idle";
+  const restartForUpdate = (event) => {
+    if (event.sender !== window.webContents) return;
+    if (updateState === "ready") {
+      updateState = "installing";
+      window.webContents.send("titlebar-update", { state: updateState, label: "Installing update…" });
+      autoUpdater.quitAndInstall(false, true);
+    } else if (updateState === "error") {
+      autoUpdater.checkForUpdates().catch(() => {});
+    }
+  };
   window.on("closed", () => {
     ipcMain.removeListener("workspace-theme", syncTheme);
     ipcMain.removeListener("titlebar-menu", openMenu);
+    ipcMain.removeListener("restart-for-update", restartForUpdate);
     if (!contents.isDestroyed()) contents.close();
   });
 
   await window.loadFile(path.join(__dirname, "titlebar.html"));
+  if (app.isPackaged) {
+    autoUpdater.autoInstallOnAppQuit = true;
+    const showUpdate = (state, label) => {
+      updateState = state;
+      if (!window.isDestroyed()) window.webContents.send("titlebar-update", { state, label });
+    };
+    autoUpdater.on("checking-for-update", () => showUpdate("checking", "Checking for updates…"));
+    autoUpdater.on("update-available", () => showUpdate("downloading", "Downloading update…"));
+    autoUpdater.on("download-progress", ({ percent }) => {
+      if (Number.isFinite(percent)) showUpdate("downloading", `Downloading update ${Math.floor(percent)}%`);
+    });
+    autoUpdater.on("update-not-available", () => showUpdate("idle", ""));
+    autoUpdater.on("error", error => {
+      console.warn("LegalAI update:", error.message);
+      showUpdate("error", "Update failed · Retry");
+    });
+    autoUpdater.on("update-downloaded", () => {
+      showUpdate("ready", "Restart to update");
+      if (Notification.isSupported()) {
+        new Notification({
+          title: "LegalAI update ready",
+          body: "Restart LegalAI to install the update.",
+          icon: path.join(__dirname, "icon.png")
+        }).show();
+      }
+    });
+    ipcMain.on("restart-for-update", restartForUpdate);
+    autoUpdater.checkForUpdates().catch(() => {});
+  }
   try {
     await contents.loadURL(site.href);
   } catch (error) {
