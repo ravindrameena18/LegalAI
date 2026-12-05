@@ -65,6 +65,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - env:
           SITE_URL: ${{ needs.site.outputs.url }}
           APK_KEYSTORE: ${{ secrets.LEGALAI_APK_KEYSTORE }}
