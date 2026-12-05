@@ -7,6 +7,8 @@ export type StoredMessage = MessageData;
 export interface StoredChatSession {
   id: string;
   title: string;
+  pinned?: boolean;
+  customTitle?: string;
   userId: string;
   documentId?: string | null;
   documentName?: string | null;
@@ -246,7 +248,7 @@ export function createChatSession(
   return newSession;
 }
 
-export function saveChatSession(session: StoredChatSession, userId: string): void {
+export function saveChatSession(session: StoredChatSession, userId: string, preferences?: { pinned?: boolean; customTitle?: string }): void {
   if (typeof window === "undefined") return;
   // If this session was deleted, do not re-save or resurrect it
   if (getDeletedSessionIds().has(session.id)) return;
@@ -254,8 +256,13 @@ export function saveChatSession(session: StoredChatSession, userId: string): voi
   const sessions = listChatSessions(userId);
   const existingIdx = sessions.findIndex((s) => s.id === session.id);
 
+  const existing = sessions[existingIdx];
+  const customTitle = preferences?.customTitle ?? existing?.customTitle ?? session.customTitle;
   const updatedSession = {
     ...session,
+    customTitle,
+    title: customTitle ?? session.title,
+    pinned: preferences?.pinned ?? existing?.pinned ?? session.pinned,
     updatedAt: new Date().toISOString(),
   };
 

@@ -26,6 +26,8 @@ import {
   createChatSession,
   deleteChatSession,
   listChatSessions,
+  getChatSession,
+  saveChatSession,
   type StoredChatSession,
 } from "@/lib/chat-store";
 import { useLanguage } from "@/lib/language-context";
@@ -82,6 +84,26 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [recentChats, setRecentChats] = useState<StoredChatSession[]>([]);
+  const [androidApp, setAndroidApp] = useState(false);
+  const [chatAction, setChatAction] = useState<StoredChatSession | null>(null);
+  const [actionStep, setActionStep] = useState<"menu" | "rename" | "delete">("menu");
+  const [chatName, setChatName] = useState("");
+  const chatDialog = useRef<HTMLDialogElement>(null);
+  const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const heldChat = useRef<string | null>(null);
+  const cancelHold = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer);
+    hold.current = null;
+  };
+  useEffect(() => {
+    setAndroidApp(/Android.*; wv\b/i.test(navigator.userAgent));
+    return () => {
+      if (hold.current) window.clearTimeout(hold.current.timer);
+    };
+  }, []);
+  useEffect(() => {
+    if (chatAction && !chatDialog.current?.open) chatDialog.current?.showModal();
+  }, [chatAction]);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpDocsOpen, setIsHelpDocsOpen] = useState(false);
@@ -154,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const currentUserId = user?.id || "guest";
     const refreshChats = () => {
       const sessions = listChatSessions(currentUserId);
-      setRecentChats(sessions.slice(0, 15));
+      setRecentChats(sessions);
     };
     refreshChats();
 
@@ -201,6 +223,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const handleOpenMobileDrawer = () => {
     setCollapsed(false);
     setMobileDrawerOpen(true);
+  };
+
+  const saveChatAction = (preferences: { pinned?: boolean; customTitle?: string }) => {
+    if (!chatAction) return;
+    const userId = user?.id || "guest";
+    const latest = getChatSession(chatAction.id, userId);
+    if (latest) saveChatSession(latest, userId, preferences);
+    chatDialog.current?.close();
+  };
+  const openChatActions = (chat: StoredChatSession, title: string) => {
+    setActionStep("menu");
+    setChatName(title);
+    setChatAction(chat);
   };
 
   const userRole = user?.role?.toUpperCase();
@@ -332,7 +367,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <p className="sidebar-empty-note">{isHindi ? t("nav.no_chats_yet") : "No chats yet"}</p>
               ) : (
                 <div className="recent-chats-list">
-                  {recentChats.slice(0, 8).map((chat) => {
+                  {(androidApp ? [...recentChats].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)) : recentChats.slice(0, 8)).map((chat) => {
                     const chatTitle = chat.title || chat.documentName || "New Chat";
                     const isActive = pathname === `/chat/${chat.id}`;
                     return (
@@ -341,14 +376,42 @@ export function AppShell({ children }: { children: ReactNode }) {
                           href={`/chat/${chat.id}`}
                           className={`recent-chat-link ${isActive ? "active" : ""}`}
                           title={chatTitle}
+                          onPointerDown={(event) => {
+                            if (!androidApp) return;
+                            cancelHold();
+                            heldChat.current = null;
+                            hold.current = {
+                              x: event.clientX, y: event.clientY,
+                              timer: window.setTimeout(() => {
+                                heldChat.current = chat.id;
+                                openChatActions(chat, chatTitle);
+                              }, 500),
+                            };
+                          }}
+                          onPointerMove={(event) => {
+                            if (hold.current && Math.hypot(event.clientX - hold.current.x, event.clientY - hold.current.y) > 10) cancelHold();
+                          }}
+                          onPointerUp={cancelHold}
+                          onPointerLeave={cancelHold}
+                          onPointerCancel={cancelHold}
+                          onContextMenu={(event) => { if (androidApp) event.preventDefault(); }}
+                          onClick={(event) => {
+                            if (heldChat.current !== chat.id) return;
+                            event.preventDefault();
+                            heldChat.current = null;
+                          }}
                           style={{ flex: 1, minWidth: 0 }}
                         >
                           <span className="recent-chat-icon" aria-hidden="true">
-                            💬
+                            {androidApp && chat.pinned ? "📌" : "💬"}
                           </span>
                           <span className="recent-chat-title">{chatTitle}</span>
                         </Link>
-                        <button
+                        {androidApp ? (
+                          <button type="button" className="android-chat-action-trigger"
+                            aria-label={isHindi ? "चैट के विकल्प" : "Chat actions"}
+                            onClick={() => openChatActions(chat, chatTitle)}>⋯</button>
+                        ) : <button
                           type="button"
                           className="recent-chat-delete-trigger"
                           onClick={(e) => handleDeleteChat(e, chat.id)}
@@ -356,7 +419,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           aria-label={`Delete chat ${chatTitle}`}
                         >
                           <TrashIcon size={12} />
-                        </button>
+                        </button>}
                       </div>
                     );
                   })}
@@ -748,6 +811,44 @@ export function AppShell({ children }: { children: ReactNode }) {
         isOpen={isHelpDocsOpen}
         onClose={handleCloseHelpDocs}
       />
+      {chatAction && (
+        <dialog ref={chatDialog} className="android-chat-actions"
+          aria-label={isHindi ? "चैट के विकल्प" : "Chat actions"}
+          onClose={() => setChatAction(null)}
+          onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+          <section>
+            <h2>{chatAction.title || chatAction.documentName || "New Chat"}</h2>
+            {actionStep === "menu" ? (
+              <>
+                <button type="button" onClick={() => saveChatAction({ pinned: !chatAction.pinned })}>
+                  {chatAction.pinned ? (isHindi ? "पिन हटाएँ" : "Unpin") : (isHindi ? "पिन करें" : "Pin")}
+                </button>
+                <button type="button" onClick={() => setActionStep("rename")}>{isHindi ? "नाम बदलें" : "Rename"}</button>
+                <button type="button" className="chat-action-delete" onClick={() => setActionStep("delete")}>{isHindi ? "हटाएँ" : "Delete"}</button>
+              </>
+            ) : actionStep === "rename" ? (
+              <form onSubmit={(event) => {
+                event.preventDefault();
+                if (chatName.trim()) saveChatAction({ customTitle: chatName.trim() });
+              }}>
+                <input autoFocus aria-label={isHindi ? "चैट का नाम" : "Chat name"} value={chatName}
+                  onChange={(event) => setChatName(event.target.value)} maxLength={120} required />
+                <button type="submit" disabled={!chatName.trim()}>{isHindi ? "सेव करें" : "Save"}</button>
+                <button type="button" onClick={() => setActionStep("menu")}>{isHindi ? "रद्द करें" : "Cancel"}</button>
+              </form>
+            ) : (
+              <>
+                <p>{isHindi ? "इस चैट को हटाएँ?" : "Delete this chat?"}</p>
+                <button type="button" className="chat-action-delete" onClick={(event) => {
+                  handleDeleteChat(event, chatAction.id);
+                  chatDialog.current?.close();
+                }}>{isHindi ? "हटाएँ" : "Delete"}</button>
+                <button type="button" onClick={() => setActionStep("menu")}>{isHindi ? "रद्द करें" : "Cancel"}</button>
+              </>
+            )}
+          </section>
+        </dialog>
+      )}
     </div>
   );
 }

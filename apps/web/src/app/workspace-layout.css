@@ -10,6 +10,46 @@
 .topbar-meta { white-space: nowrap; }
 .main-content { scrollbar-gutter: stable; }
 .sidebar .new-chat-btn { box-shadow: none; }
+.android-chat-action-trigger {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.recent-chat-item-row:has(.android-chat-action-trigger) .recent-chat-link {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.android-chat-actions {
+  width: min(300px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 10px;
+  color: var(--ink);
+  background: var(--modal-bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-modal);
+}
+.android-chat-actions::backdrop { background: rgb(5 10 20 / 50%); backdrop-filter: blur(5px); }
+.android-chat-actions h2 { margin: 6px 10px 10px; font-size: 15px; overflow-wrap: anywhere; }
+.android-chat-actions p { margin: 8px 10px; }
+.android-chat-actions button, .android-chat-actions input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  border-radius: 9px;
+}
+.android-chat-actions input { border: 1px solid var(--line); background: var(--input-bg); }
+.android-chat-actions button { text-align: start; border: 0; background: transparent; cursor: pointer; }
+.android-chat-actions button:hover, .android-chat-actions button:focus-visible { background: var(--sidebar-hover); }
+.android-chat-actions .chat-action-delete { color: #ef646f; }
 .app-thinking-row { margin-block-start: 12px; }
 .app-suggestions-toggle {
   display: flex;
