@@ -1,0 +1,112 @@
+name: LegalAI downloadable apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Public HTTPS URL of the deployed LegalAI frontend
+        required: true
+        type: string
+  push:
+    tags: ['apps-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.check.outputs.url }}
+    steps:
+      - id: check
+        env:
+          SITE_URL: ${{ inputs.site_url || vars.LEGALAI_SITE_URL }}
+        run: |
+          python - <<'PY'
+          import os, re, urllib.request
+          url = os.environ["SITE_URL"].strip().rstrip("/")
+          if not re.fullmatch(r"https://[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}", url):
+              raise SystemExit("Set the public LegalAI HTTPS origin as the workflow input or LEGALAI_SITE_URL.")
+          with urllib.request.urlopen(url, timeout=60) as response:
+              if not response.geturl().startswith("https://"):
+                  raise SystemExit("The site must stay on HTTPS.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"url={url}", file=out)
+          PY
+
+  windows:
+    needs: site
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - shell: pwsh
+        env:
+          SITE_URL: ${{ needs.site.outputs.url }}
+        run: |
+          'internal static class ReleaseConfig { public const string SiteUrl = "' + $env:SITE_URL + '"; }' |
+            Set-Content apps/desktop/ReleaseConfig.cs
+          dotnet publish apps/desktop/LegalAI.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/LegalAI.exe
+          if-no-files-found: error
+
+  android:
+    needs: site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - env:
+          SITE_URL: ${{ needs.site.outputs.url }}
+          APK_KEYSTORE: ${{ secrets.LEGALAI_APK_KEYSTORE }}
+          APK_PASSWORD: ${{ secrets.LEGALAI_APK_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${APK_KEYSTORE:?Set the base64 signing keystore in LEGALAI_APK_KEYSTORE}"
+          : "${APK_PASSWORD:?Set the signing password in LEGALAI_APK_PASSWORD}"
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          platform="$ANDROID_HOME/platforms/android-34/android.jar"
+          mkdir -p build/classes build/dex dist
+          printf 'package com.legalai.app; final class ReleaseConfig { static final String SITE_URL = "%s"; }\n' "$SITE_URL" > build/ReleaseConfig.java
+          javac --release 8 -cp "$platform" -d build/classes apps/android/MainActivity.java build/ReleaseConfig.java
+          find build/classes -name '*.class' -print > build/classes.txt
+          "$tools/d8" --lib "$platform" --min-api 23 --output build/dex @build/classes.txt
+          "$tools/aapt2" link -I "$platform" --manifest apps/android/AndroidManifest.xml --version-code "$GITHUB_RUN_NUMBER" --version-name "1.0.$GITHUB_RUN_NUMBER" -o build/unsigned.apk
+          (cd build/dex && zip -q ../unsigned.apk classes.dex)
+          "$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
+          keystore="$RUNNER_TEMP/legalai.p12"
+          printf '%s' "$APK_KEYSTORE" | base64 --decode > "$keystore"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias legalai --ks-pass env:APK_PASSWORD --out dist/LegalAI.apk build/aligned.apk
+          "$tools/apksigner" verify dist/LegalAI.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/LegalAI.apk
+          if-no-files-found: error
+
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="apps-build-${GITHUB_RUN_NUMBER}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
+          gh release create "$tag" dist/LegalAI.exe dist/LegalAI.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LegalAI apps $GITHUB_RUN_NUMBER" --notes "Windows x64 and Android downloads for the hosted LegalAI website."
