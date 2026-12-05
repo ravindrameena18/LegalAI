@@ -14,6 +14,14 @@
   button { background: transparent; border: 0; color: #bccbe0; font: inherit; padding: 6px 9px;
     border-radius: 5px; cursor: pointer; }
   button:hover, button:focus-visible { background: #1c2a41; color: white; }
+  [data-theme="dark"] body { background: #101115; }
+  [data-theme="light"] { color-scheme: light; }
+  [data-theme="light"] body { background: #fcfcfd; color: #182337; }
+  [data-theme="light"] header { border-color: #dce3ee; }
+  [data-theme="light"] button { color: #344359; }
+  [data-theme="light"] button:hover, [data-theme="light"] button:focus-visible {
+    background: #e9eff8; color: #182337;
+  }
 </style>
 <header>
   <span class="brand"><img src="icon.png" width="22" height="22" alt=""><strong>LegalAI</strong></span>

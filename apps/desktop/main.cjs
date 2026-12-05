@@ -7,6 +7,11 @@ const site = new URL(siteUrl);
 if (site.protocol !== "https:") throw new Error("LegalAI requires an HTTPS URL.");
 
 const titleBar = { color: "#0e131e", symbolColor: "#e5edf9", height: 44 };
+const themeColors = new Map([
+  ["light", { color: "#fcfcfd", symbolColor: "#182337" }],
+  ["dark", { color: "#101115", symbolColor: "#e5edf9" }],
+  ["dark-navy", titleBar]
+]);
 
 app.whenReady().then(async () => {
   if (app.isPackaged) {
@@ -30,6 +35,7 @@ app.whenReady().then(async () => {
   });
   const page = new WebContentsView({
     webPreferences: {
+      preload: path.join(__dirname, "workspace-theme.cjs"),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true
@@ -48,6 +54,15 @@ app.whenReady().then(async () => {
     if (target?.origin !== site.origin) event.preventDefault();
   };
   const contents = page.webContents;
+  const syncTheme = (event, theme) => {
+    if (event.sender !== contents || event.senderFrame !== contents.mainFrame) return;
+    if (URL.parse(event.senderFrame.url)?.origin !== site.origin || !themeColors.has(theme)) return;
+    const colors = themeColors.get(theme);
+    window.setTitleBarOverlay({ ...titleBar, ...colors });
+    window.setBackgroundColor(colors.color);
+    window.webContents.send("titlebar-theme", theme);
+  };
+  ipcMain.on("workspace-theme", syncTheme);
   contents.on("will-navigate", allowNavigation);
   contents.on("will-redirect", allowNavigation);
   contents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -74,6 +89,7 @@ app.whenReady().then(async () => {
   };
   ipcMain.on("titlebar-menu", openMenu);
   window.on("closed", () => {
+    ipcMain.removeListener("workspace-theme", syncTheme);
     ipcMain.removeListener("titlebar-menu", openMenu);
     if (!contents.isDestroyed()) contents.close();
   });
