@@ -95,15 +95,15 @@ jobs:
           : "${APK_PASSWORD:?Set the signing password in LEGALAI_APK_PASSWORD}"
           tools="$ANDROID_HOME/build-tools/34.0.0"
           platform="$ANDROID_HOME/platforms/android-34/android.jar"
-          mkdir -p build/classes build/dex dist
+          mkdir -p build/classes build/dex build/generated dist
           printf 'package com.legalai.app; final class ReleaseConfig { static final String SITE_URL = "%s"; }\n' "$SITE_URL" > build/ReleaseConfig.java
-          javac --release 8 -cp "$platform" -d build/classes apps/android/*.java build/ReleaseConfig.java
-          find build/classes -name '*.class' -print > build/classes.txt
-          "$tools/d8" --lib "$platform" --min-api 23 --output build/dex @build/classes.txt
           "$tools/aapt2" compile --dir apps/android/res -o build/resources.zip
           mkdir -p build/assets
           cp apps/desktop/startup.html build/assets/startup.html
-          "$tools/aapt2" link -I "$platform" --manifest apps/android/AndroidManifest.xml -A build/assets --version-code "$GITHUB_RUN_NUMBER" --version-name "1.0.$GITHUB_RUN_NUMBER" -o build/unsigned.apk build/resources.zip
+          "$tools/aapt2" link -I "$platform" --manifest apps/android/AndroidManifest.xml --java build/generated -A build/assets --version-code "$GITHUB_RUN_NUMBER" --version-name "1.0.$GITHUB_RUN_NUMBER" -o build/unsigned.apk build/resources.zip
+          javac --release 8 -cp "$platform" -d build/classes apps/android/*.java build/ReleaseConfig.java build/generated/com/legalai/app/R.java
+          find build/classes -name '*.class' -print > build/classes.txt
+          "$tools/d8" --lib "$platform" --min-api 23 --output build/dex @build/classes.txt
           (cd build/dex && zip -q ../unsigned.apk classes.dex)
           "$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
           keystore="$RUNNER_TEMP/legalai.p12"
