@@ -1,6 +1,6 @@
 # LegalAI audit and improvement plan
 
-This plan applies to the LegalAI workspace selected by the user. Work stays on `codex/legalai-audit-overhaul`, with the `codex/gyro-audit-backup-2026-12-06` checkpoint retained. No production service was contacted, no database migration was run, and nothing was deployed or published.
+This plan applies to the LegalAI workspace selected by the user. Work is committed and pushed on [`codex/legalai-audit-overhaul`](https://github.com/ravindrameena18/LegalAI/tree/codex/legalai-audit-overhaul), with the `codex/gyro-audit-backup-2026-12-06` checkpoint retained. No production service was contacted, no database migration was run, and no app release or production deployment was published.
 
 ## 1. Establish a safe baseline — Complete
 
@@ -25,6 +25,7 @@ This plan applies to the LegalAI workspace selected by the user. Work stays on `
 - Kept the legal review disclaimer visible and improved its contrast.
 - Updated legal-research labels and help text to disclose local-reference limitations and manual citation review.
 - Removed stale Gyro support details and directed users to their workspace administrator.
+- Replaced the framed logo with a bare serif “L” across web auth/sidebar, favicon, Android launcher icons, and the Electron icon/titlebar.
 - Captured desktop and mobile login screenshots and checked the screens at narrow and wide viewports.
 
 ## 4. Validate behavior and builds — Complete where the local environment supports it

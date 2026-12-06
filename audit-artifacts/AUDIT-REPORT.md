@@ -34,7 +34,8 @@ The chat-delete finding was reproduced before the fix: an unauthenticated DELETE
 - Login renders the form without a transient loading placeholder; the production mobile trace measured CLS 0.00.
 - Legal research copy identifies local references, links official portals, and marks citation checks for manual confirmation. It does not describe local summary data as a live court registry result.
 - Removed stale Gyro support details and directs users to their workspace administrator.
-- Added the LegalAI browser icon and updated README capability and administrator-provisioning descriptions.
+- Replaced the framed logo with a bare serif “L” across the web auth and sidebar, browser icon, Android launcher icons, and Electron icon/titlebar.
+- Updated README capability and administrator-provisioning descriptions.
 
 Screenshots: [baseline login](baseline-login.png), [final desktop login](final-login-desktop.png), [final mobile login](final-login-mobile.png).
 
@@ -84,4 +85,7 @@ The 55 lint warnings are not presented as a clean lint run. Remaining warnings i
 - Web: auth pages and shell, API proxy/client/auth context, route protection, legal research/help copy, analysis/chat interface, translations, styles, tests, and browser icon.
 - Project files: `README.md`, `apps/web/package.json`, `apps/web/package-lock.json`, `audit-artifacts/`, and `audit-context/`.
 
-No deployment, release, database migration, or externally visible change was made.
+## GitHub handoff and release boundary
+
+- The audit and branding changes are committed and pushed to [`codex/legalai-audit-overhaul`](https://github.com/ravindrameena18/LegalAI/tree/codex/legalai-audit-overhaul). The local `main` branch was not pushed or changed.
+- No production deployment, app release, or database migration was run. The repository's app release workflow runs from `main`; merging this branch will trigger the public Android/Windows release workflow, so that step remains subject to the user's earlier approval requirement.
