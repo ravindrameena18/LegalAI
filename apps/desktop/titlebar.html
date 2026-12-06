@@ -4,21 +4,38 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>LegalAI</title>
 <style>
-  body { margin: 0; background: #0e131e; color: #e5edf9; font: 13px system-ui, sans-serif; }
+  body { margin: 0; background: #18312e; color: #f0f2eb; font: 13px system-ui, sans-serif; }
   header { height: 44px; box-sizing: border-box; display: flex; align-items: center;
-    gap: 14px; padding: 0 150px 0 16px; border-bottom: 1px solid #223047;
+    gap: 14px; padding: 0 150px 0 16px; border-bottom: 1px solid transparent;
     -webkit-app-region: drag; user-select: none; }
   strong { white-space: nowrap; font-size: 14px; }
-  .brand-mark { color: #e5edf9; font: 25px/1 Georgia, "Times New Roman", serif; }
+  .brand-mark { color: #f0f2eb; font: 25px/1 Georgia, "Times New Roman", serif; }
   nav { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; }
-  button { background: transparent; border: 0; color: #bccbe0; font: inherit; padding: 6px 9px;
+  button { background: transparent; border: 0; color: rgb(240 242 235 / 78%); font: inherit; padding: 6px 9px;
     border-radius: 5px; cursor: pointer; }
   button:hover, button:focus-visible { background: #1c2a41; color: white; }
   .updates { margin-left: auto; min-width: 0; white-space: nowrap; }
   #update-status { display: block; overflow: hidden; text-overflow: ellipsis; }
   #update-status[hidden] { display: none; }
   #update-action { -webkit-app-region: no-drag; }
-  [data-theme="dark"] body { background: #101115; }
+  [data-theme="auth"] body { background: #18312e; color: #f0f2eb; }
+  [data-theme="auth"] header { border-bottom-color: transparent; }
+  [data-theme="auth"] .brand-mark { color: #f0f2eb; }
+  [data-theme="auth"] button { color: rgb(240 242 235 / 78%); }
+  [data-theme="auth"] button:hover, [data-theme="auth"] button:focus-visible {
+    background: #245147; color: white;
+  }
+  [data-theme="dark"] body { background: #101115; color: #e5edf9; }
+  [data-theme="dark"] .brand-mark,
+  [data-theme="dark-navy"] .brand-mark { color: #e5edf9; }
+  [data-theme="dark"] button,
+  [data-theme="dark-navy"] button { color: #bccbe0; }
+  [data-theme="dark"] button:hover, [data-theme="dark"] button:focus-visible,
+  [data-theme="dark-navy"] button:hover, [data-theme="dark-navy"] button:focus-visible {
+    background: #1c2a41; color: white;
+  }
+  [data-theme="dark-navy"] body { background: #0e131e; }
+  [data-theme="dark"] header, [data-theme="dark-navy"] header { border-bottom-color: #223047; }
   [data-theme="light"] { color-scheme: light; }
   [data-theme="light"] body { background: #fcfcfd; color: #182337; }
   [data-theme="light"] header { border-color: #dce3ee; }
