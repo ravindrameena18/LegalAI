@@ -1,5 +1,11 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const mockAnalysisWorkspaceState = vi.hoisted(() => ({
+  user: { id: "user-1", name: "Counsel Test", role: "LAWYER" as string },
+  isLoading: false,
+  replace: vi.fn(),
+}));
 
 const mockAnalysisData = {
   id: "analysis-123",
@@ -156,7 +162,7 @@ const mockAnalysisData = {
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/analysis",
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: mockAnalysisWorkspaceState.replace }),
   useSearchParams: () => ({
     get: (key: string) => (key === "document_id" ? "doc-1" : null),
   }),
@@ -179,9 +185,9 @@ vi.mock("next/link", () => ({
 
 vi.mock("@/lib/auth-context", () => ({
   useAuth: () => ({
-    user: { id: "user-1", name: "Counsel Test", role: "LAWYER" },
-    isLoading: false,
-    isAuthenticated: true,
+    user: mockAnalysisWorkspaceState.user,
+    isLoading: mockAnalysisWorkspaceState.isLoading,
+    isAuthenticated: !!mockAnalysisWorkspaceState.user,
   }),
 }));
 
@@ -221,7 +227,27 @@ vi.mock("@/lib/api-client", async (importOriginal) => {
 
 import AnalysisPage from "@/app/analysis/page";
 
+beforeEach(() => {
+  mockAnalysisWorkspaceState.user = { id: "user-1", name: "Counsel Test", role: "LAWYER" };
+  mockAnalysisWorkspaceState.isLoading = false;
+  mockAnalysisWorkspaceState.replace.mockClear();
+});
+
 describe("Analysis Workspace Frontend UI", () => {
+  test("redirects client accounts from the lawyer-only analysis workspace", async () => {
+    mockAnalysisWorkspaceState.user = { id: "client-1", name: "Client Test", role: "CLIENT" };
+    const { getDocumentAnalysis } = await import("@/lib/api-client");
+    vi.mocked(getDocumentAnalysis).mockClear();
+
+    render(<AnalysisPage />);
+
+    await waitFor(() => {
+      expect(mockAnalysisWorkspaceState.replace).toHaveBeenCalledWith("/dashboard");
+    });
+    expect(screen.queryByRole("heading", { name: /legal analysis workspace/i })).not.toBeInTheDocument();
+    expect(getDocumentAnalysis).not.toHaveBeenCalled();
+  });
+
   test("renders legal disclaimer and executive summary", async () => {
     render(<AnalysisPage />);
 

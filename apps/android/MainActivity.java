@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
     private WebView browser;
     private ValueCallback<Uri[]> upload;
     private String barTheme;
+    private String appTheme;
     private volatile boolean destroyed;
 
     private void openWorkspace() {
@@ -65,14 +66,28 @@ public final class MainActivity extends Activity {
             browser.evaluateJavascript(
                 "document.documentElement.dataset.theme",
                 value -> {
-                    if ("\"light\"".equals(value)) applySystemBars("light");
-                    else if ("\"dark\"".equals(value)) applySystemBars("dark");
-                    else if ("\"dark-navy\"".equals(value)) applySystemBars("dark-navy");
+                    if ("\"light\"".equals(value)) applyAppTheme("light");
+                    else if ("\"dark\"".equals(value)) applyAppTheme("dark");
+                    else if ("\"dark-navy\"".equals(value)) applyAppTheme("dark-navy");
                 }
             );
             browser.postDelayed(this, 750);
         }
     };
+
+    private void applyAppTheme(String theme) {
+        if (!theme.equals(appTheme)) {
+            appTheme = theme;
+            setTheme("light".equals(theme)
+                ? R.style.LegalAITheme_Light
+                : R.style.LegalAITheme_Dark);
+            if (browser != null) {
+                browser.setBackgroundColor("light".equals(theme) ? 0xfff8fafc
+                    : "dark".equals(theme) ? 0xff090a0f : 0xff090d14);
+            }
+        }
+        applySystemBars(theme);
+    }
 
     private void applySystemBars(String theme) {
         if (theme.equals(barTheme)) return;
@@ -109,7 +124,7 @@ public final class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        applySystemBars("dark-navy");
+        applyAppTheme("dark-navy");
         browser = new WebView(this);
         browser.setBackgroundColor(0xff0e131e);
         browser.getSettings().setJavaScriptEnabled(true);
