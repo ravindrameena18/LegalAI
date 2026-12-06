@@ -22,11 +22,16 @@ import {
 
 function AnalysisContent() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const { t } = useLanguage();
   const searchParams = useSearchParams();
   const initialDocId = searchParams.get("document_id") || "";
   const sessionIdParam = searchParams.get("session_id") || "";
+  const isClient = user?.role?.toUpperCase() === "CLIENT";
+
+  useEffect(() => {
+    if (!isAuthLoading && isClient) router.replace("/dashboard");
+  }, [isAuthLoading, isClient, router]);
 
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [selectedDocId, setSelectedDocId] = useState<string>(initialDocId);
@@ -49,7 +54,7 @@ function AnalysisContent() {
 
   // Load user's ready documents
   useEffect(() => {
-    if (!user) return;
+    if (!user?.id || isClient) return;
     let isMounted = true;
 
     listDocuments()
@@ -66,7 +71,7 @@ function AnalysisContent() {
     return () => {
       isMounted = false;
     };
-  }, [user?.id, selectedDocId]);
+  }, [user?.id, selectedDocId, isClient]);
 
   // Listen for document deletion event: gracefully clear and redirect if active doc is deleted
   useEffect(() => {
@@ -97,7 +102,7 @@ function AnalysisContent() {
 
   // Load analysis for selected document
   useEffect(() => {
-    if (!selectedDocId) return;
+    if (isAuthLoading || !user || isClient || !selectedDocId) return;
 
     let isMounted = true;
     getDocumentAnalysis(selectedDocId)
@@ -155,7 +160,7 @@ function AnalysisContent() {
     return () => {
       isMounted = false;
     };
-  }, [selectedDocId, autoParam]);
+  }, [selectedDocId, autoParam, user?.id, isClient, isAuthLoading]);
 
   const handleRunAnalysis = async (force: boolean = false) => {
     setIsAnalyzing(true);
@@ -193,6 +198,8 @@ function AnalysisContent() {
     : selectedDocId
       ? `/dashboard?document_id=${selectedDocId}`
       : "/dashboard";
+
+  if (isAuthLoading || !user || isClient) return null;
 
   return (
     <AppShell>

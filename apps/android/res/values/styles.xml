@@ -1,0 +1,9 @@
+<resources>
+    <style name="LegalAITheme.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#3B82F6</item>
+    </style>
+
+    <style name="LegalAITheme.Dark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#60A5FA</item>
+    </style>
+</resources>

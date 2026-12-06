@@ -6,11 +6,13 @@ describe("ThemeContext & ThemeProvider", () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
+    document.documentElement.style.removeProperty("color-scheme");
   });
 
   afterEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
+    document.documentElement.style.removeProperty("color-scheme");
   });
 
   test("defaults to 'dark-navy' when localStorage has no theme saved", () => {
@@ -20,6 +22,7 @@ describe("ThemeContext & ThemeProvider", () => {
 
     expect(result.current.theme).toBe("dark-navy");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark-navy");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
   test("initializes from valid theme in localStorage ('light')", () => {
@@ -31,6 +34,7 @@ describe("ThemeContext & ThemeProvider", () => {
 
     expect(result.current.theme).toBe("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
   });
 
   test("initializes from valid theme in localStorage ('dark')", () => {
@@ -42,6 +46,7 @@ describe("ThemeContext & ThemeProvider", () => {
 
     expect(result.current.theme).toBe("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
   test("falls back to 'dark-navy' if an unknown theme string is in localStorage", () => {
@@ -70,6 +75,7 @@ describe("ThemeContext & ThemeProvider", () => {
     expect(result.current.theme).toBe("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(window.localStorage.getItem("legalai-theme")).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
 
     // Switch to Dark
     act(() => {
@@ -79,6 +85,7 @@ describe("ThemeContext & ThemeProvider", () => {
     expect(result.current.theme).toBe("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(window.localStorage.getItem("legalai-theme")).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
 
     // Switch back to Dark Navy
     act(() => {
@@ -88,6 +95,7 @@ describe("ThemeContext & ThemeProvider", () => {
     expect(result.current.theme).toBe("dark-navy");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark-navy");
     expect(window.localStorage.getItem("legalai-theme")).toBe("dark-navy");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
   test("responds to custom 'legalai:theme-changed' window events", () => {
