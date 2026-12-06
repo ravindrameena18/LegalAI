@@ -1,7 +1,5 @@
 "use client";
 
-import { SupportContacts } from "@/components/support-contacts";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import {
@@ -565,7 +563,6 @@ export default function HelpPage() {
                 <p style={{ margin: "0 0 10px" }}>
                   {t("help_page.support_modal_desc")}
                 </p>
-                <SupportContacts />
               </div>
 
               <div className="password-modal-actions">

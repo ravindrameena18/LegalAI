@@ -89,7 +89,7 @@ export function CitationCheckerModal({
                 Citation Verification
               </h3>
               <p className="research-tool-header-subtitle">
-                Verify volume, journal codes, reporter numbers, bench, and judicial treatment against verified sources.
+                Check whether a citation appears in LegalAI&apos;s local index, then confirm it and its current treatment at the linked official portal.
               </p>
             </div>
           </div>
@@ -176,7 +176,7 @@ export function CitationCheckerModal({
                   )}
                   {result.status === "NEEDS_REVIEW" && (
                     <span className="badge-status review">
-                      <ShieldAlertIcon size={14} /> Unverified Syntax (Source Disconnected)
+                      <ShieldAlertIcon size={14} /> Local reference match · official check required
                     </span>
                   )}
                   {result.status === "NOT_FOUND" && (
@@ -256,7 +256,7 @@ export function CitationCheckerModal({
               )}
 
               <div className="citation-safety-disclaimer">
-                <strong>Legal Grounding Notice:</strong> LegalAI does not fabricate legal citations. Citations are verified strictly against officially reported reporters and gazettes.
+                <strong>Review notice:</strong> LegalAI checks its local reference index only. It does not query court registries; confirm citations and treatment at the official source.
               </div>
             </div>
           )}

@@ -1423,6 +1423,10 @@ export function ChatWorkspace({
           )}
 
           <div className="empty-state-header">
+            <span className="copilot-badge">
+              <SparklesIcon size={14} aria-hidden="true" />
+              {t("chat.copilot_badge")}
+            </span>
             <h1 className="empty-state-title">
               {language === "hi" ? "मैं आपके कानूनी दस्तावेज़ में क्या सहायता कर सकता हूँ?" : "How can I help with your legal document?"}
             </h1>

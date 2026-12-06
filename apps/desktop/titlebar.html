@@ -9,6 +9,7 @@
     gap: 14px; padding: 0 150px 0 16px; border-bottom: 1px solid #223047;
     -webkit-app-region: drag; user-select: none; }
   strong { white-space: nowrap; font-size: 14px; }
+  .brand-mark { color: #e5edf9; font: 25px/1 Georgia, "Times New Roman", serif; }
   nav { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; }
   button { background: transparent; border: 0; color: #bccbe0; font: inherit; padding: 6px 9px;
     border-radius: 5px; cursor: pointer; }
@@ -22,11 +23,13 @@
   [data-theme="light"] body { background: #fcfcfd; color: #182337; }
   [data-theme="light"] header { border-color: #dce3ee; }
   [data-theme="light"] button { color: #344359; }
+  [data-theme="light"] .brand-mark { color: #18312e; }
   [data-theme="light"] button:hover, [data-theme="light"] button:focus-visible {
     background: #e9eff8; color: #182337;
   }
 </style>
 <header>
+  <span class="brand-mark" aria-hidden="true">L</span>
   <strong>LegalAI</strong>
   <nav aria-label="Application menu">
     <button type="button">File</button>

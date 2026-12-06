@@ -4,9 +4,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database.models import AuditLog, Document, User
+from app.database.models import AuditLog, Document, Role, User
 from app.security.permissions import Permission, has_permission
 from app.security.rate_limit import RateLimiter, clear_in_memory_rate_limits
+from app.security.tokens import create_access_token
 from app.services.audit import sanitize_metadata
 
 
@@ -31,20 +32,18 @@ def test_permission_matrix_mapping() -> None:
     assert has_permission("CLIENT", Permission.AUDIT_VIEW) is False
 
 
-def test_rbac_admin_access_to_audit_logs(client: TestClient) -> None:
-    # Register an admin user
-    reg = client.post(
-        "/api/auth/register",
-        json={
-            "name": "Super Admin",
-            "email": "admin@legalai.corp",
-            "password": "AdminPassword123!",
-            "confirmPassword": "AdminPassword123!",
-            "role": "ADMIN",
-        },
+def test_rbac_admin_access_to_audit_logs(client: TestClient, db_session: Session) -> None:
+    # Create an admin as trusted setup rather than through public registration.
+    admin_role = Role(name="ADMIN")
+    admin = User(
+        name="Super Admin",
+        email="admin@legalai.corp",
+        password_hash="test-only-hash",
+        role=admin_role,
     )
-    assert reg.status_code == status.HTTP_201_CREATED
-    admin_token = reg.json()["token"]
+    db_session.add(admin)
+    db_session.commit()
+    admin_token = create_access_token(admin.id, "ADMIN")
 
     # Admin accesses audit logs endpoint
     res = client.get("/api/admin/audit-logs", headers={"Authorization": f"Bearer {admin_token}"})

@@ -1,8 +1,9 @@
+"use client";
+
+import { useLanguage } from "@/lib/language-context";
+
 export function SupportContacts() {
-  return (
-    <ul className="support-contact-links">
-      <li><strong>Email</strong> <a href="mailto:gyrorishabh@gmail.com">gyrorishabh@gmail.com</a></li>
-      <li><strong>WhatsApp</strong> <a href="https://wa.me/917976793694">+91 79767 93694</a></li>
-    </ul>
-  );
+  const { t } = useLanguage();
+
+  return <p className="support-contact-guidance">{t("help_page.support_modal_desc")}</p>;
 }

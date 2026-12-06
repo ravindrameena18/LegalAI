@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { resolveSafeReturnPath } from "@/lib/safe-return-path";
 
 const PROTECTED_ROUTES = [
   "/",
   "/dashboard",
   "/documents",
+  "/compare",
   "/analysis",
   "/assistant",
+  "/chat",
   "/research",
   "/reports",
   "/settings",
@@ -14,7 +17,7 @@ const PROTECTED_ROUTES = [
 
 const AUTH_ROUTES = ["/login", "/register"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const sessionToken = request.cookies.get("legalai_session")?.value;
 
@@ -32,30 +35,24 @@ export function middleware(request: NextRequest) {
       loginUrl.searchParams.set("from", pathname);
     }
     const response = NextResponse.redirect(loginUrl);
-    response.headers.set("x-middleware-cache", "no-cache");
+    response.headers.set("cache-control", "private, no-store, max-age=0");
     return response;
   }
 
   // If user is already logged in and attempts to access login/register,
   // redirect them to the destination in 'from' or to /dashboard
   if (isAuthRoute && sessionToken) {
-    const fromParam = request.nextUrl.searchParams.get("from");
-    const targetPath =
-      fromParam &&
-      fromParam.startsWith("/") &&
-      !fromParam.startsWith("/login") &&
-      !fromParam.startsWith("/register")
-        ? fromParam
-        : "/dashboard";
+    const targetPath = resolveSafeReturnPath(
+      request.nextUrl.searchParams.get("from"),
+      request.nextUrl.origin,
+    );
     const dashboardUrl = new URL(targetPath, request.url);
     const response = NextResponse.redirect(dashboardUrl);
-    response.headers.set("x-middleware-cache", "no-cache");
+    response.headers.set("cache-control", "private, no-store, max-age=0");
     return response;
   }
 
-  const response = NextResponse.next();
-  response.headers.set("x-middleware-cache", "no-cache");
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {

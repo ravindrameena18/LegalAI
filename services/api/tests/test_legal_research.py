@@ -217,7 +217,8 @@ async def test_zero_fabrication_unconfigured_behavior():
     assert res.provision is None
     assert len(res.cases) == 0
     assert res.warning_message is not None
-    assert "never fabricates" in res.warning_message.lower()
+    assert "local legal reference" in res.warning_message.lower()
+    assert "official portals" in res.warning_message.lower()
 
 
 def test_api_endpoints():
@@ -249,11 +250,15 @@ def test_api_endpoints():
     sources = resp_sources.json()
     assert len(sources) >= 3
     assert any(s["id"] == "supreme_court_india" for s in sources)
+    supreme_court_source = next(s for s in sources if s["id"] == "supreme_court_india")
+    assert supreme_court_source["status"] == "OFFICIAL_PORTAL"
+    assert "local" in supreme_court_source["description"].lower()
 
     # Test POST /api/research/verify-citation
     resp_cit = client.post("/api/research/verify-citation", json={"citation": "(2021) 2 SCC 1"})
     assert resp_cit.status_code == 200
     cit_data = resp_cit.json()
-    assert cit_data["status"] == "VERIFIED"
+    assert cit_data["status"] == "NEEDS_REVIEW"
     assert "Vidya Drolia" in cit_data["case_name"]
+    assert "live" in cit_data["status_message"].lower()
 

@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AppShell } from "@/components/app-shell";
+import { AuthShell } from "@/components/auth-shell";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 
@@ -95,7 +95,7 @@ export default function RegisterPage() {
   const activeError = formError || authError;
 
   return (
-    <AppShell>
+    <AuthShell>
       <div className="auth-card-container">
         <div className="auth-surface-card">
           <div className="auth-header">
@@ -236,6 +236,6 @@ export default function RegisterPage() {
           </div>
         </div>
       </div>
-    </AppShell>
+    </AuthShell>
   );
 }

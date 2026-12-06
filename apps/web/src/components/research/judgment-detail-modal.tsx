@@ -392,7 +392,7 @@ ${caseItem.source}
         {/* Footer Actions */}
         <div className="research-modal-footer">
           <div className="source-disclaimer">
-            <span>Verified Source: Grounded strictly in officially reported judgments.</span>
+            <span>Local case reference: Confirm the judgment and current treatment at the official portal.</span>
           </div>
           <div className="footer-btns-group">
             {caseItem.sourceUrl && (

@@ -178,7 +178,7 @@ ${generatedBrief.sources.join(", ")}
                 AI Legal Research Brief Generator
               </h3>
               <p className="research-tool-header-subtitle">
-                Generate comprehensive, court-ready research briefs grounded strictly in verified legal authorities.
+                Draft a research brief from local legal references. Confirm current law and citations at official portals and have counsel review the result.
               </p>
             </div>
           </div>

@@ -97,7 +97,7 @@ export function PrecedentFinderModal({
                 Precedent Finder
               </h3>
               <p className="research-tool-header-subtitle">
-                Find matching case law, supporting authorities, and contrary precedents grounded in verified Indian law.
+                Find matching references in LegalAI&apos;s local index. Confirm citations, current law, and case treatment at official portals.
               </p>
             </div>
           </div>

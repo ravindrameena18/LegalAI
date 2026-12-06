@@ -435,10 +435,10 @@ export default function ResearchPage() {
                   <ShieldAlertIcon size={22} />
                 </div>
                 <div className="banner-content">
-                  <h4>Verified Legal Source Not Found</h4>
+                  <h4>No Matching Local Legal Reference</h4>
                   <p>
                     {searchResponse?.warningMessage ||
-                      "In compliance with strict legal ethics and user safety standards, LegalAI never fabricates case names, citations, sections, or court holdings. No matching record was found in the indexed official database. Please refine your search query."}
+                      "No matching local legal reference was found. Search the linked official portals and confirm current law and citations before relying on a result."}
                   </p>
                 </div>
               </div>
@@ -446,16 +446,16 @@ export default function ResearchPage() {
 
             {/* 2. AI LEGAL RESEARCH SUMMARY (PANEL 9) */}
             {summary && (
-              <section className="ai-research-summary-card" aria-label="AI Legal Research Summary">
+              <section className="ai-research-summary-card" aria-label="Legal Research Summary">
                 <div className="summary-header-row">
                   <div className="summary-title-wrap">
                     <span className="summary-sparkle-icon">
                       <SparklesIcon size={18} />
                     </span>
-                    <h2 className="summary-card-title">AI Legal Research Summary</h2>
+                    <h2 className="summary-card-title">Legal Research Summary</h2>
                   </div>
                   <span className="summary-grounded-badge">
-                    <ShieldCheckIcon size={14} /> Grounded in Verified Sources
+                    <ShieldCheckIcon size={14} /> Local references · confirm at source
                   </span>
                 </div>
 
@@ -817,7 +817,7 @@ export default function ResearchPage() {
                   ) : displayedCases.length === 0 ? (
                     <div className="research-empty-state">
                       <ScaleIcon size={36} />
-                      <h3>No verified legal cases found.</h3>
+                      <h3>No matching case references found.</h3>
                       <p>Try searching broader terms or select a different court or act category.</p>
                       <button
                         type="button"
@@ -832,10 +832,10 @@ export default function ResearchPage() {
                       {/* LATEST RELEVANT CASES SUB-HEADER */}
                       <div className="cases-list-headline-row">
                         <h3 className="cases-list-headline">
-                          {searchResponse?.query ? `Judgments for "${searchResponse.query}"` : "Verified Landmark & Latest Judgments"}
+                          {searchResponse?.query ? `Reference cases for "${searchResponse.query}"` : "Curated Landmark Case References"}
                         </h3>
                         <span className="cases-count-text">
-                          Showing {displayedCases.length} verified judgments
+                          Showing {displayedCases.length} reference results
                         </span>
                       </div>
 
@@ -1143,9 +1143,9 @@ export default function ResearchPage() {
             {/* 5. OFFICIAL RESEARCH SOURCES (PANEL 6 & 7) */}
             <section className="official-sources-section" aria-label="Official Legal Sources">
               <div className="official-sources-header">
-                <h3 className="sources-section-title">Verified Legal Authorities & Registries</h3>
+                <h3 className="sources-section-title">Research References & Official Portals</h3>
                 <p className="sources-section-subtitle">
-                  In strict compliance with zero-hallucination legal standards, all data is retrieved from and verified against official government and court registries.
+                  LegalAI provides local reference data and links to official portals. Confirm current law, case citations and treatment at the source before relying on a result.
                 </p>
               </div>
 
@@ -1155,14 +1155,16 @@ export default function ResearchPage() {
                     <div className="source-card-header">
                       <span className="source-number-pill">Source {idx + 1}</span>
                       <span className={`source-status-badge ${src.status.toLowerCase()}`}>
-                        {src.status === "CONNECTED" ? "● Connected" : "Official Portal"}
+                        {src.status === "CONNECTED" ? "● Live source" : "Portal link only"}
                       </span>
                     </div>
                     <h4 className="source-card-name">{src.name}</h4>
                     <div className="source-card-type">{src.sourceType}</div>
                     <p className="source-card-desc">{src.description}</p>
                     <div className="source-card-footer">
-                      <span className="source-retrieved-at">Retrieved: {src.retrievedAt}</span>
+                      <span className="source-retrieved-at">
+                        {src.status === "CONNECTED" ? `Retrieved: ${src.retrievedAt}` : src.retrievedAt}
+                      </span>
                       <a
                         href={src.officialUrl}
                         target="_blank"

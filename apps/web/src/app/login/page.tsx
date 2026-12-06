@@ -1,23 +1,22 @@
 "use client";
 
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { AppShell } from "@/components/app-shell";
+import { useRouter } from "next/navigation";
+import { AuthShell } from "@/components/auth-shell";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
+import { resolveSafeReturnPath } from "@/lib/safe-return-path";
 
 function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const fromParam = searchParams.get("from");
-  const from =
-    fromParam &&
-    fromParam.startsWith("/") &&
-    !fromParam.startsWith("/login") &&
-    !fromParam.startsWith("/register")
-      ? fromParam
-      : "/dashboard";
+  const [from] = useState(() => {
+    const origin = typeof window === "undefined" ? "http://legalai.invalid" : window.location.origin;
+    const requestedPath = typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("from");
+    return resolveSafeReturnPath(requestedPath, origin);
+  });
 
   const { user, isAuthenticated, login, isLoading, error: authError, clearError } = useAuth();
   const [email, setEmail] = useState("");
@@ -141,10 +140,8 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <AppShell>
-      <Suspense fallback={<div className="loading-text">Loading...</div>}>
-        <LoginForm />
-      </Suspense>
-    </AppShell>
+    <AuthShell>
+      <LoginForm />
+    </AuthShell>
   );
 }

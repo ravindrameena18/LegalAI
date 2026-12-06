@@ -19,7 +19,7 @@ export interface User {
 
 export interface AuthResponse {
   user: User;
-  token: string;
+  token?: string;
   token_type: string;
 }
 
@@ -432,49 +432,25 @@ export function getBaseUrl(): string {
 
 const TOKEN_STORAGE_KEY = "legalai_token";
 const SESSION_COOKIE_NAME = "legalai_session";
+const LEGACY_TOKEN_COOKIE_NAME = "legalai_token";
 
-export function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (stored) return stored;
-  } catch {}
-  if (typeof document !== "undefined") {
-    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]*)`));
-    if (match && match[1]) {
-      return decodeURIComponent(match[1]);
-    }
-  }
-  return null;
-}
-
-export function setAuthToken(token: string | null): void {
+export function clearLegacyAuthState(): void {
   if (typeof window === "undefined") return;
   try {
-    if (token) {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-    }
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
   } catch {}
-
   if (typeof document !== "undefined") {
     const isHttps = window.location.protocol === "https:";
-    if (token) {
-      document.cookie = `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=28800; SameSite=Lax${isHttps ? "; Secure" : ""}`;
-    } else {
-      document.cookie = `${SESSION_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${isHttps ? "; Secure" : ""}`;
+    // This removes legacy script-readable cookies. Browsers ignore script attempts
+    // to overwrite the server-issued HttpOnly cookie with the same name and path.
+    for (const cookieName of [LEGACY_TOKEN_COOKIE_NAME, SESSION_COOKIE_NAME]) {
+      document.cookie = `${cookieName}=; path=/; max-age=0; SameSite=Lax${isHttps ? "; Secure" : ""}`;
     }
   }
 }
 
 export function getRequestHeaders(additionalHeaders?: HeadersInit): Headers {
-  const headers = new Headers(additionalHeaders);
-  const token = getAuthToken();
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-  return headers;
+  return new Headers(additionalHeaders);
 }
 
 async function parseErrorMessage(response: Response): Promise<string> {
@@ -549,9 +525,7 @@ export async function registerUser(payload: RegisterPayload): Promise<AuthRespon
   }
 
   const data = (await response.json()) as AuthResponse;
-  if (data?.token) {
-    setAuthToken(data.token);
-  }
+  clearLegacyAuthState();
   return data;
 }
 
@@ -572,9 +546,7 @@ export async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
   }
 
   const data = (await response.json()) as AuthResponse;
-  if (data?.token) {
-    setAuthToken(data.token);
-  }
+  clearLegacyAuthState();
   return data;
 }
 
@@ -593,11 +565,12 @@ export async function logoutUser(): Promise<void> {
       throw new ApiError(response.status, detail);
     }
   } finally {
-    setAuthToken(null);
+    clearLegacyAuthState();
   }
 }
 
 export async function getCurrentUser(): Promise<User | null> {
+  clearLegacyAuthState();
   try {
     const response = await fetch(`${getBaseUrl()}/api/auth/me`, {
       method: "GET",
@@ -610,7 +583,7 @@ export async function getCurrentUser(): Promise<User | null> {
 
     if (!response.ok) {
       if (response.status === 401 || response.status === 403 || response.status === 404) {
-        setAuthToken(null);
+        clearLegacyAuthState();
       }
       return null;
     }

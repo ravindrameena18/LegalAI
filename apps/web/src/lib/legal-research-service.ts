@@ -958,29 +958,29 @@ export const OFFICIAL_SOURCES: OfficialSource[] = [
   {
     id: "supreme_court_india",
     name: "Supreme Court of India",
-    sourceType: "Official Apex Court Registry",
-    description: "Official Judgment Database and Digital Supreme Court Reports (DigiSCR / eSCR).",
+    sourceType: "Static case references; official portal link",
+    description: "LegalAI local case reference index linking to the official Supreme Court portal. Live registry data is not queried.",
     officialUrl: "https://main.sci.gov.in/judgments",
-    status: "CONNECTED",
-    retrievedAt: "06/09/2026 08:30 UTC",
+    status: "OFFICIAL_PORTAL",
+    retrievedAt: "Local reference data; no live registry query",
   },
   {
     id: "india_code_portal",
     name: "India Code / Ministry of Law and Justice",
-    sourceType: "Official Legislative Database",
-    description: "Digital repository of all Central & State Acts and Gazette Enactments.",
+    sourceType: "Static statute references; official portal link",
+    description: "LegalAI local statute index linking to India Code. Live statutes are not queried; confirm current text at the official source.",
     officialUrl: "https://www.indiacode.nic.in/",
-    status: "CONNECTED",
-    retrievedAt: "06/09/2026 08:30 UTC",
+    status: "OFFICIAL_PORTAL",
+    retrievedAt: "Local reference data; no live portal query",
   },
   {
     id: "ecourts_services",
     name: "eCourts Services / High Courts",
-    sourceType: "Official Court Services Portal",
-    description: "National eCourts portal covering High Courts and District Courts across India.",
+    sourceType: "Official portal link",
+    description: "The eCourts portal covers High Courts and District Courts. This app does not query its live registry.",
     officialUrl: "https://ecourts.gov.in/",
     status: "OFFICIAL_PORTAL",
-    retrievedAt: "06/09/2026 08:30 UTC",
+    retrievedAt: "Portal link only; no live registry query",
   },
 ];
 
@@ -1251,6 +1251,13 @@ export const legalResearchService = {
     } else {
       matchedCases.sort((a, b) => (b.relevanceScore || 90) - (a.relevanceScore || 90));
     }
+
+    const localReferenceCases = matchedCases.map((item) => ({
+      ...item,
+      source: "LegalAI local case reference index",
+      sourceType: "Static reference; confirm at official portal",
+      retrievedAt: "Local reference data; no live registry query",
+    }));
 
     // 2. Match Provision, Potential Provisions & Transition
     let provision: LegalProvision | undefined = undefined;
@@ -1743,7 +1750,7 @@ export const legalResearchService = {
     }
 
     const isUnconfigured = (provision === undefined) && (matchedCases.length === 0) && (potentialProvisions.length === 0);
-    const latestCases = [...matchedCases].sort((a, b) => b.year - a.year);
+    const latestCases = [...localReferenceCases].sort((a, b) => b.year - a.year);
 
     let summary: ResearchSummary | undefined = undefined;
     if (provision || matchedCases.length > 0 || potentialProvisions.length > 0) {
@@ -1859,8 +1866,8 @@ export const legalResearchService = {
       }
 
       mdParts.push("### SOURCES\n\n");
-      mdParts.push("- [Source 1: Supreme Court of India Official Judgment Database](https://main.sci.gov.in/judgments)\n");
-      mdParts.push("- [Source 2: India Code / Legislative Department](https://www.indiacode.nic.in/)\n");
+      mdParts.push("- [Source 1: Supreme Court of India portal (manual confirmation required)](https://main.sci.gov.in/judgments) — LegalAI's local case reference index; not queried live.\n");
+      mdParts.push("- [Source 2: India Code portal (manual confirmation required)](https://www.indiacode.nic.in/) — LegalAI's local statute references; not queried live.\n");
 
       const formattedMarkdown = mdParts.join("").trim();
 
@@ -1878,15 +1885,15 @@ export const legalResearchService = {
         citations: [
           {
             sourceId: 1,
-            sourceTitle: "Supreme Court of India Official Judgment Database",
+            sourceTitle: "Supreme Court of India portal (manual confirmation required)",
             sourceUrl: "https://main.sci.gov.in/judgments",
-            sourceType: "Official Apex Court Registry",
+            sourceType: "Official portal link; not queried live",
           },
           {
             sourceId: 2,
-            sourceTitle: "India Code / Legislative Department",
+            sourceTitle: "India Code portal (manual confirmation required)",
             sourceUrl: "https://www.indiacode.nic.in/",
-            sourceType: "Official Legislative Database",
+            sourceType: "Official portal link; not queried live",
           },
         ],
       };
@@ -1898,19 +1905,19 @@ export const legalResearchService = {
       provision,
       provisions: potentialProvisions,
       statuteMapping,
-      cases: matchedCases,
+      cases: localReferenceCases,
       latestCases,
       precedents: {
         queryIssue: rawQuery,
         relevantSection: provision?.sectionNumber || (potentialProvisions[0]?.section) || "General Law",
-        supportingPrecedents: matchedCases.filter((c) => c.precedentType === "SUPPORTING"),
-        contraryPrecedents: matchedCases.filter((c) => c.precedentType === "CONTRARY"),
-        distinguishingPrecedents: matchedCases.filter((c) => c.precedentType === "DISTINGUISHING"),
+        supportingPrecedents: localReferenceCases.filter((c) => c.precedentType === "SUPPORTING"),
+        contraryPrecedents: localReferenceCases.filter((c) => c.precedentType === "CONTRARY"),
+        distinguishingPrecedents: localReferenceCases.filter((c) => c.precedentType === "DISTINGUISHING"),
       },
       relatedSections: provision ? provision.relatedProvisions : [],
       sources: OFFICIAL_SOURCES,
       isUnconfiguredQuery: isUnconfigured,
-      warningMessage: isUnconfigured ? "Verified legal source not found. In compliance with strict legal ethics, LegalAI never fabricates legal citations or court holdings." : undefined,
+      warningMessage: isUnconfigured ? "No matching local legal reference was found. Search the linked official portals and confirm current law before relying on a result." : undefined,
     };
   },
 
@@ -2015,20 +2022,16 @@ export const legalResearchService = {
     if (matched) {
       return {
         citation: matched.citation,
-        status: "VERIFIED",
+        status: "NEEDS_REVIEW",
         caseName: matched.title,
         court: matched.court,
         year: matched.year,
         bench: matched.bench,
-        statusMessage: "Verified Authority: Found in Supreme Court of India officially reported citations.",
-        sourceAttribution: matched.source,
+        statusMessage: "Matched the LegalAI local reference index. The live Supreme Court registry was not queried; confirm this citation and its current treatment at the official source.",
+        sourceAttribution: "LegalAI local case reference index",
         sourceUrl: matched.sourceUrl,
         alternateCitations: matched.alternateCitations,
-        treatmentHistory: {
-          overruled: false,
-          upheldBy: "Supreme Court of India",
-          discussedIn: matched.casesReferred,
-        },
+        treatmentHistory: undefined,
       };
     }
 

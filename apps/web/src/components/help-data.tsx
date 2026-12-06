@@ -561,20 +561,20 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     id: "legal-research-guide",
     category: "legal-research",
-    title: "Source-Grounded Legal Research Engine",
-    summary: "Search statutory provisions, Old Law ↔ Current Law transitions, and Supreme Court precedents.",
+    title: "Legal Research References",
+    summary: "Search LegalAI's local case and statute references, then confirm current law at official portals.",
     tags: ["legal research", "bns", "ipc", "crpc", "bnss", "judgments", "supreme court", "precedents", "statutes"],
     content: (
       <>
         <p className="help-article-desc">
-          The <strong>Legal Research</strong> workspace provides source-grounded legal intelligence across Indian penal statutes, civil dispute codes, and apex court precedents:
+          The <strong>Legal Research</strong> workspace searches a local reference index for Indian statutes and case law and links to official portals. It does not query live registries; confirm current law, citations, and case treatment at the official source before relying on a result:
         </p>
         <ul className="help-article-points">
           <li><strong>Natural Language & Hinglish Search:</strong> Enter natural queries such as <em>&quot;IPC Section 300&quot;</em>, <em>&quot;Section 138 NI Act&quot;</em>, or conduct questions like <em>&quot;dhokhadhadi fraud 420&quot;</em> or <em>&quot;property kabja trespass&quot;</em>.</li>
-          <li><strong>Old Law ↔ Current Law Transitions:</strong> Authoritative mappings between colonial-era codes (IPC 1860, CrPC 1973, IEA 1872) and newly enacted statutes (BNS 2023, BNSS 2023, BSA 2023) detailing effective dates, repealed status, and key differences.</li>
+          <li><strong>Old Law ↔ Current Law References:</strong> Local mappings between earlier codes (IPC 1860, CrPC 1973, IEA 1872) and newer statutes (BNS 2023, BNSS 2023, BSA 2023), including stored effective dates and noted differences. Confirm the current position at the official portal.</li>
           <li><strong>Potentially Relevant Provisions:</strong> Multi-statute identification with statutory effects, essential ingredients, and judicial application notices.</li>
           <li><strong>Precedent Finder:</strong> Dual-column precedent classification separating Supporting Precedents from Contrary / Distinguishing Precedents.</li>
-          <li><strong>Zero Hallucination Guarantee:</strong> Direct, clickable links to official Supreme Court and India Code registries without phantom citations.</li>
+          <li><strong>Reference transparency:</strong> Results identify the local index and provide links to Supreme Court, India Code, and eCourts portals for manual confirmation.</li>
         </ul>
       </>
     ),

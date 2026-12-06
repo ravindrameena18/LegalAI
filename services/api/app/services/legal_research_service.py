@@ -137,7 +137,7 @@ class LegalResearchService:
 
         warning_message = None
         if is_unconfigured:
-            warning_message = "Verified legal source not found for this specific query in the current benchmark index. In compliance with strict legal ethics, LegalAI never fabricates legal citations or court holdings."
+            warning_message = "No matching local legal reference was found. Search the linked official portals and confirm current law before relying on a result."
 
         return LegalSearchResponse(
             query=request.query,
@@ -172,15 +172,15 @@ class LegalResearchService:
         citations = [
             ResearchSummaryCitation(
                 source_id=1,
-                source_title="Supreme Court of India Official Records",
+                source_title="Supreme Court of India portal (manual confirmation required)",
                 source_url="https://main.sci.gov.in/judgments",
-                source_type="Official Apex Court Registry",
+                source_type="Official portal link; not queried live",
             ),
             ResearchSummaryCitation(
                 source_id=2,
-                source_title="India Code / Legislative Department",
+                source_title="India Code portal (manual confirmation required)",
                 source_url="https://www.indiacode.nic.in/",
-                source_type="Official Legislative Database",
+                source_type="Official portal link; not queried live",
             ),
         ]
 
@@ -245,11 +245,11 @@ class LegalResearchService:
                 direct_answer += f"In {cases[0].title} [{cases[0].citation}], the Supreme Court established that {cases[0].ratio_decidendi} [Source 1]."
         elif cases:
             direct_answer = (
-                f"Based on verified Supreme Court jurisprudence, {cases[0].title} [{cases[0].citation}] establishes that {cases[0].ratio_decidendi} [Source 1]. "
+                f"The LegalAI local case reference index includes {cases[0].title} [{cases[0].citation}] with this stated principle: {cases[0].ratio_decidendi} [Source 1]. "
                 f"Counsel should note the applicable standard and procedural requirements laid down by the court."
             )
         else:
-            direct_answer = "Verified legal source not found."
+            direct_answer = "No matching local legal reference was found."
 
         latest_dev = None
         if statute_mapping:
@@ -408,8 +408,8 @@ class LegalResearchService:
 
         # 9. SOURCES
         parts.append("### SOURCES\n\n")
-        parts.append("- [Source 1: Supreme Court of India Official Records](https://main.sci.gov.in/judgments)\n")
-        parts.append("- [Source 2: India Code / Legislative Department](https://www.indiacode.nic.in/)\n")
+        parts.append("- [Source 1: Supreme Court of India portal (manual confirmation required)](https://main.sci.gov.in/judgments) — local case references; portal not queried live.\n")
+        parts.append("- [Source 2: India Code portal (manual confirmation required)](https://www.indiacode.nic.in/) — local statute references; portal not queried live.\n")
 
         return "".join(parts).strip()
 
@@ -452,16 +452,16 @@ class LegalResearchService:
             ):
                 return CitationVerificationResponse(
                     citation=case["citation"],
-                    status="VERIFIED",
+                    status="NEEDS_REVIEW",
                     case_name=case["title"],
                     court=case["court"],
                     year=case["year"],
                     bench=case["bench"],
-                    status_message="Verified Authority: Found in Supreme Court of India officially reported citations.",
-                    source_attribution="Supreme Court of India Official Registry",
+                    status_message="Matched the LegalAI local reference index. The live Supreme Court registry was not queried; confirm this citation and its current treatment at the official source.",
+                    source_attribution="LegalAI local case reference index",
                     source_url="https://main.sci.gov.in/judgments",
                     alternate_citations=case.get("alternate_citations", []),
-                    treatment_history={"overruled": False, "upheld_by": "Supreme Court of India", "cases_referred": case.get("cases_referred", [])},
+                    treatment_history=None,
                 )
 
         # Check syntax pattern

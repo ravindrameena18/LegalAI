@@ -7,14 +7,13 @@ from app.services.legal_sources.statute_registry import StatuteRegistry
 
 class IndiaCodeConnector(BaseSourceConnector):
     """
-    Verified connector for India Code (Legislative Department, Ministry of Law and Justice).
-    Canonical official portal: https://www.indiacode.nic.in/
-    Provides verified legislative enactments, Central Acts, and State Acts.
+    Static local statute index with a link to the official India Code portal.
+    The connector does not query or verify live legislative text.
     """
 
     source_id = "india_code_portal"
     source_name = "India Code / Ministry of Law and Justice"
-    source_type = "Official Legislative Database"
+    source_type = "Static statute references; official portal link"
     base_url = "https://www.indiacode.nic.in/"
 
     def get_source_metadata(self) -> OfficialSourceItem:
@@ -22,10 +21,10 @@ class IndiaCodeConnector(BaseSourceConnector):
             id=self.source_id,
             name=self.source_name,
             source_type=self.source_type,
-            description="Digital repository of all Central and State Acts, Gazette Notifications, and Legislative Enactments in India.",
+            description="LegalAI local statute index linking to India Code. This API does not query the live portal; verify current text at the official source.",
             official_url=self.base_url,
-            status="CONNECTED",
-            retrieved_at=datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC"),
+            status="OFFICIAL_PORTAL",
+            retrieved_at="Local reference data; no live portal query",
         )
 
     async def search_cases(self, query: str, filters: dict[str, Any] | None = None) -> list[CaseLawResponse]:

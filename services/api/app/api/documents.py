@@ -55,7 +55,9 @@ async def upload_document(
     Upload, validate, store, and process a legal document (PDF, DOCX, TXT).
     Extracts text, detects password protection, and detects image-only/scanned files requiring OCR.
     """
-    content = await file.read()
+    # Read at most one byte beyond the configured limit. The sentinel byte lets
+    # validation reject oversized requests without materializing their full body.
+    content = await file.read(settings.max_upload_bytes + 1)
 
     # Validate file extension, magic headers, size, and prohibited types
     validated = validate_uploaded_file(
