@@ -3,13 +3,11 @@ import { describe, expect, test, vi, beforeEach } from "vitest";
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
+let mockFromParam: string | null = "/documents";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
-  useSearchParams: () => ({
-    get: (param: string) => (param === "from" ? "/documents" : null),
-  }),
 }));
 
 vi.mock("next/link", () => ({
@@ -58,6 +56,8 @@ import { AppShell } from "./app-shell";
 describe("Authentication Frontend Components", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockFromParam = "/documents";
+    window.history.replaceState({}, "", `/login?from=${encodeURIComponent(mockFromParam)}`);
     mockAuthState = {
       user: null,
       isLoading: false,
@@ -77,6 +77,7 @@ describe("Authentication Frontend Components", () => {
     render(<LoginPage />);
 
     expect(screen.getByRole("heading", { name: /sign in to legalai/i })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: /main navigation/i })).toBeNull();
     expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
 
@@ -105,6 +106,27 @@ describe("Authentication Frontend Components", () => {
 
     expect(await screen.findByText(/email address is required/i)).toBeInTheDocument();
     expect(mockLogin).not.toHaveBeenCalled();
+  });
+
+  test("does not redirect login to an external from parameter", async () => {
+    mockFromParam = "//attacker.example/path";
+    window.history.replaceState({}, "", `/login?from=${encodeURIComponent(mockFromParam)}`);
+    mockLogin.mockResolvedValueOnce(undefined);
+
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/work email/i), {
+      target: { value: "attorney@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: "StrongPass123!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalled();
+      expect(mockPush).toHaveBeenCalledWith("/dashboard");
+      expect(mockPush).not.toHaveBeenCalledWith("//attacker.example/path");
+    });
   });
 
   test("renders registration form and validates password matching", async () => {
@@ -224,24 +246,21 @@ describe("Authentication Frontend Components", () => {
     }
   });
 
-  test("setAuthToken manages localStorage, legalai_session cookie, and getRequestHeaders", async () => {
-    const { getAuthToken, setAuthToken, getRequestHeaders } = await import("@/lib/api-client");
+  test("clears legacy browser token storage without exposing a cookie or bearer header", async () => {
+    const { clearLegacyAuthState, getRequestHeaders } = await import("@/lib/api-client");
 
-    setAuthToken("test-jwt-token-123");
-    expect(getAuthToken()).toBe("test-jwt-token-123");
-    expect(localStorage.getItem("legalai_token")).toBe("test-jwt-token-123");
-    expect(document.cookie).toContain("legalai_session=test-jwt-token-123");
+    localStorage.setItem("legalai_token", "legacy-jwt-token");
+    document.cookie = "legalai_token=legacy-jwt-token; path=/; SameSite=Lax";
+    document.cookie = "legalai_session=legacy-jwt-token; path=/; SameSite=Lax";
+    clearLegacyAuthState();
+
+    expect(localStorage.getItem("legalai_token")).toBeNull();
+    expect(document.cookie).not.toContain("legalai_token=legacy-jwt-token");
+    expect(document.cookie).not.toContain("legalai_session=legacy-jwt-token");
 
     const headers = getRequestHeaders({ Accept: "application/json" });
-    expect(headers.get("Authorization")).toBe("Bearer test-jwt-token-123");
+    expect(headers.get("Authorization")).toBeNull();
     expect(headers.get("Accept")).toBe("application/json");
-
-    setAuthToken(null);
-    expect(getAuthToken()).toBeNull();
-    expect(localStorage.getItem("legalai_token")).toBeNull();
-
-    const headersAfterClear = getRequestHeaders();
-    expect(headersAfterClear.get("Authorization")).toBeNull();
   });
 });
 

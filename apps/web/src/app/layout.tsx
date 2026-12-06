@@ -4,9 +4,13 @@ import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/language-context";
 import "./globals.css";
 import "./workspace-layout.css";
+import "./auth-shell.css";
 
 export const metadata: Metadata = {
-  title: "Document workspace",
+  title: {
+    default: "LegalAI | Document Intelligence",
+    template: "%s | LegalAI",
+  },
   description: "AI-powered legal document analysis and decision support.",
 };
 

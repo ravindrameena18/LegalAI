@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 :root,
@@ -233,7 +232,7 @@ body {
 body {
   background: var(--bg-gradient);
   color: var(--ink);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 button, a, input, textarea, select { font: inherit; }
@@ -282,23 +281,21 @@ a { color: inherit; text-decoration: none; }
 .brand-collapsed-toggle {
   background: transparent;
   border: 0;
-  padding: 0;
+  padding: 8px;
   margin: 0 auto;
   cursor: pointer;
   display: grid;
   place-items: center;
   border-radius: 8px;
-  outline: none;
-  transition: transform 0.15s ease;
+  color: var(--muted);
+  transition: color 0.15s, background 0.15s, transform 0.15s;
 }
-.brand-collapsed-toggle:hover .brand-mark {
-  background: rgba(59, 130, 246, 0.25);
-  border-color: rgba(59, 130, 246, 0.55);
+.brand-collapsed-toggle:hover {
+  background: rgba(59, 130, 246, 0.15);
   color: #93c5fd;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
   transform: scale(1.05);
 }
-.brand-collapsed-toggle:focus-visible .brand-mark {
+.brand-collapsed-toggle:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }
@@ -523,17 +520,13 @@ a { color: inherit; text-decoration: none; }
   text-decoration: none;
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  color: #60a5fa;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
   flex-shrink: 0;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
 }
+[data-theme="light"] .brand-mark { filter: none; }
 .brand-copy { font-size: 15px; color: var(--ink); }
 .brand-subtitle {
   display: block;

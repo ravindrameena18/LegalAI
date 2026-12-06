@@ -9,8 +9,10 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import {
   ApiError,
+  clearLegacyAuthState,
   getCurrentUser,
   loginUser,
   logoutUser,
@@ -34,9 +36,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function isAuthPage(pathname: string | null): boolean {
+  return pathname === "/login" || pathname === "/register";
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(() => !isAuthPage(pathname));
   const [error, setError] = useState<string | null>(null);
   const authSessionRef = useRef<number>(0);
 
@@ -64,6 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    clearLegacyAuthState();
+    if (isAuthPage(pathname)) return;
+
     let isMounted = true;
     const currentSession = authSessionRef.current;
     getCurrentUser()
@@ -86,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [pathname]);
 
   const login = useCallback(async (payload: LoginPayload) => {
     const currentSession = ++authSessionRef.current;

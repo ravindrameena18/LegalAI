@@ -66,17 +66,17 @@ describe("Source-Grounded Legal Research Workspace (/research)", () => {
     expect(res.statuteMapping?.currentSection).toBe("Section 101");
   });
 
-  test("renders top header with breadcrumbs, Source-Grounded AI badge, and main titles", async () => {
+  test("renders top header with breadcrumbs, local-reference badge, and main titles", async () => {
     render(<ResearchPage />);
 
     expect(screen.getAllByText("Workspace").length).toBeGreaterThanOrEqual(1);
     const researchHeadings = screen.getAllByText("Legal Research");
     expect(researchHeadings.length).toBeGreaterThanOrEqual(1);
 
-    expect(screen.getByText("Source-Grounded AI")).toBeInTheDocument();
-    expect(screen.getByText("Source-Grounded Legal Research")).toBeInTheDocument();
+    expect(screen.getByText("Local legal references")).toBeInTheDocument();
+    expect(screen.getAllByText("Legal Research").length).toBeGreaterThanOrEqual(1);
     expect(
-      screen.getByText(/Verified legal search across Supreme Court of India judgments/i),
+      screen.getByText(/Search LegalAI's local case and statute references/i),
     ).toBeInTheDocument();
   });
 
@@ -103,7 +103,7 @@ describe("Source-Grounded Legal Research Workspace (/research)", () => {
     expect(screen.getByText("Contract breach Supreme Court")).toBeInTheDocument();
   });
 
-  test("renders initial judgments, tabs, and official sources section", async () => {
+  test("renders initial case references, tabs, and official source links", async () => {
     render(<ResearchPage />);
 
     // Wait for initial judgments
@@ -117,9 +117,25 @@ describe("Source-Grounded Legal Research Workspace (/research)", () => {
     expect(screen.getByRole("tab", { name: /Precedent Finder/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /My Library/i })).toBeInTheDocument();
 
-    // Verify Official Legal Authorities & Registries footer
-    expect(screen.getByText("Verified Legal Authorities & Registries")).toBeInTheDocument();
+    // Reference dataset labels must not imply a live official registry connection.
+    expect(screen.getByText("Research References & Official Portals")).toBeInTheDocument();
+    expect(screen.getAllByText("Portal link only").length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByText("Open Source ↗").length).toBeGreaterThanOrEqual(3);
+  });
+
+  test("labels local citation matches for manual review", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const result = await legalResearchService.verifyCitation("2023 INSC 1066");
+      expect(result.status).toBe("NEEDS_REVIEW");
+      expect(result.statusMessage).toMatch(/local reference index/i);
+      expect(result.statusMessage).toMatch(/live Supreme Court registry was not queried/i);
+      expect(result.treatmentHistory).toBeUndefined();
+    } finally {
+      fetchSpy.mockRestore();
+      consoleWarn.mockRestore();
+    }
   });
 
   test("searching 'IPC Section 300' renders AI Summary, Old Law vs Current Law comparison, and Virsa Singh precedent", async () => {
@@ -130,8 +146,8 @@ describe("Source-Grounded Legal Research Workspace (/research)", () => {
 
     // AI Summary card
     await waitFor(() => {
-      expect(screen.getByText("AI Legal Research Summary")).toBeInTheDocument();
-      expect(screen.getByText(/Grounded in Verified Sources/i)).toBeInTheDocument();
+      expect(screen.getByText("Legal Research Summary")).toBeInTheDocument();
+      expect(screen.getByText(/Local references · confirm at source/i)).toBeInTheDocument();
     });
 
     // Old Law vs Current Law transition comparison
@@ -218,9 +234,9 @@ describe("Source-Grounded Legal Research Workspace (/research)", () => {
     fireEvent.submit(searchInput);
 
     await waitFor(() => {
-      expect(screen.getByText("Verified Legal Source Not Found")).toBeInTheDocument();
-      expect(screen.getByText(/In compliance with strict legal ethics/i)).toBeInTheDocument();
-      expect(screen.getByText(/No verified legal cases found/i)).toBeInTheDocument();
+      expect(screen.getByText("No Matching Local Legal Reference")).toBeInTheDocument();
+      expect(screen.getByText(/Search the linked official portals/i)).toBeInTheDocument();
+      expect(screen.getByText(/No matching case references found/i)).toBeInTheDocument();
     });
   });
 
@@ -262,7 +278,7 @@ describe("Source-Grounded Legal Research Workspace (/research)", () => {
     fireEvent.click(chip300);
 
     await waitFor(() => {
-      expect(screen.getByText("AI Legal Research Summary")).toBeInTheDocument();
+      expect(screen.getByText("Legal Research Summary")).toBeInTheDocument();
       expect(screen.getByText(/APPLICABLE LAW/i)).toBeInTheDocument();
       expect(screen.getByText(/WHY IT MAY APPLY/i)).toBeInTheDocument();
       expect(screen.getByText(/KEY REQUIREMENTS \/ INGREDIENTS/i)).toBeInTheDocument();

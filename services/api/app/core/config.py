@@ -2,13 +2,14 @@ from functools import lru_cache
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _THIS_FILE = Path(__file__).resolve()
 _WORKSPACE_ROOT = _THIS_FILE.parents[4] if len(_THIS_FILE.parents) > 4 else Path.cwd()
 _ROOT_ENV = _WORKSPACE_ROOT / ".env"
 _API_ENV = _THIS_FILE.parents[2] / ".env" if len(_THIS_FILE.parents) > 2 else Path.cwd() / ".env"
+_DEFAULT_JWT_SECRET = "development-only-secret-key-32-chars-long-min!"
 
 
 class Settings(BaseSettings):
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
     storage_provider: str = "unconfigured"
     storage_endpoint: str | None = None
     storage_bucket: str = "legalai-private"
-    jwt_secret: str = Field(default="development-only-secret-key-32-chars-long-min!", min_length=16)
+    jwt_secret: str = Field(default=_DEFAULT_JWT_SECRET, min_length=16)
     session_secret: str = "development-only-change-me"
     encryption_key: str = "development-only-change-me"
     ai_provider: str = "unconfigured"
@@ -36,6 +37,15 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     ocr_provider: str = "unconfigured"
     max_upload_bytes: int = 25 * 1024 * 1024
+
+    @model_validator(mode="after")
+    def validate_production_jwt_secret(self) -> "Settings":
+        if self.app_env.strip().lower() == "production":
+            if self.jwt_secret == _DEFAULT_JWT_SECRET or len(self.jwt_secret) < 32:
+                raise ValueError(
+                    "JWT_SECRET must be a non-default value with at least 32 characters in production"
+                )
+        return self
 
     @property
     def resolved_gemini_api_key(self) -> str | None:

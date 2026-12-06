@@ -56,8 +56,8 @@ describe("HelpDocsModal Component", () => {
     const researchTab = screen.getByRole("tab", { name: /legal research/i });
     fireEvent.click(researchTab);
 
-    expect(screen.getByRole("heading", { name: "Source-Grounded Legal Research Engine" })).toBeInTheDocument();
-    expect(screen.getByText(/Indian penal statutes/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Legal Research References" })).toBeInTheDocument();
+    expect(screen.getByText(/does not query live registries/i)).toBeInTheDocument();
 
     // Click "AI & Analysis" tab
     const aiTab = screen.getByRole("tab", { name: /ai & analysis/i });

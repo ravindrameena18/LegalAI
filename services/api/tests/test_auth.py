@@ -1,5 +1,6 @@
 from fastapi import Depends, status
 from fastapi.testclient import TestClient
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -58,6 +59,22 @@ def test_user_registration_custom_role(client: TestClient) -> None:
     )
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json()["user"]["role"] == "CLIENT"
+
+
+@pytest.mark.parametrize("requested_role", ["ADMIN", "admin", " Admin "])
+def test_public_registration_cannot_assign_admin_role(client: TestClient, requested_role: str) -> None:
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Public Admin Attempt",
+            "email": "public-admin@example.com",
+            "password": "StrongPassword123!",
+            "confirmPassword": "StrongPassword123!",
+            "role": requested_role,
+        },
+    )
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
 def test_user_registration_duplicate_email(client: TestClient) -> None:

@@ -112,7 +112,8 @@ def _fallback_semantic_qa(
     # 2. Payment terms / due dates / deposit money
     if any(k in q for k in [
         "payment", "pay", "fee", "compensation", "invoic", "billing",
-        "paise", "jama", "bhugtan", "due", "deposit", "rate", "hourly", "cost", "amount"
+        "paise", "jama", "bhugtan", "due", "deposit", "rate", "hourly", "cost", "amount",
+        "पैसा", "पैसे", "जमा", "भुगतान", "देय", "शुल्क", "रुपये", "राशि", "दर",
     ]):
         if financial_terms:
             first_term = financial_terms[0]

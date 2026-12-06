@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
+const MAX_PROXY_BODY_BYTES = 25 * 1024 * 1024 + 256 * 1024;
 
 function getApiOrigin(): string {
   const origin = (
@@ -27,6 +28,11 @@ async function proxyRequest(
   const targetUrl = new URL(`${apiOrigin}/api/${segments.join("/")}`);
   targetUrl.search = request.nextUrl.search;
 
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_PROXY_BODY_BYTES) {
+    return NextResponse.json({ detail: "Request body exceeds the 25 MiB upload limit." }, { status: 413 });
+  }
+
   const reqHeaders = new Headers(request.headers);
   reqHeaders.delete("host");
   reqHeaders.delete("connection");
@@ -36,28 +42,36 @@ async function proxyRequest(
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 120000);
+  let requestBodyTooLarge = false;
 
   try {
     const isBodyAllowed = request.method !== "GET" && request.method !== "HEAD";
-    let body: ArrayBuffer | undefined = undefined;
-    if (isBodyAllowed) {
-      try {
-        const buf = await request.arrayBuffer();
-        if (buf.byteLength > 0) {
-          body = buf;
-        }
-      } catch {
-        body = undefined;
-      }
-    }
+    let receivedBodyBytes = 0;
+    const body = isBodyAllowed && request.body
+      ? request.body.pipeThrough(
+          new TransformStream<Uint8Array, Uint8Array>({
+            transform(chunk, streamController) {
+              receivedBodyBytes += chunk.byteLength;
+              if (receivedBodyBytes > MAX_PROXY_BODY_BYTES) {
+                requestBodyTooLarge = true;
+                streamController.error(new Error("Request body exceeds proxy limit"));
+                return;
+              }
+              streamController.enqueue(chunk);
+            },
+          }),
+        )
+      : undefined;
 
-    const backendResponse = await fetch(targetUrl.toString(), {
+    const fetchInit = {
       method: request.method,
       headers: reqHeaders,
       body,
       signal: controller.signal,
       cache: "no-store",
-    });
+      ...(body ? { duplex: "half" as const } : {}),
+    } as RequestInit & { duplex?: "half" };
+    const backendResponse = await fetch(targetUrl.toString(), fetchInit);
 
     clearTimeout(timeoutId);
 
@@ -65,12 +79,10 @@ async function proxyRequest(
     const renderRouting = backendResponse.headers.get("x-render-routing");
     if (backendResponse.status === 404 && renderRouting === "no-server") {
       console.error(
-        `Next.js proxy: upstream backend at ${targetUrl.toString()} returned no-server (service down or misconfigured API_ORIGIN)`,
+        `Next.js proxy: upstream backend at ${apiOrigin} returned no-server (service down or misconfigured API_ORIGIN)`,
       );
       return NextResponse.json(
-        {
-          detail: `Backend service at ${apiOrigin} is unreachable or not running on Render (x-render-routing: no-server). Please verify that the LegalAI-API service is active.`,
-        },
+        { detail: "The LegalAI service is temporarily unavailable. Please try again later." },
         { status: 502 },
       );
     }
@@ -96,7 +108,26 @@ async function proxyRequest(
       backendResponse.status === 304 ||
       request.method === "HEAD";
 
-    const responseBody = isNoContent ? null : await backendResponse.arrayBuffer();
+    let responseBody: BodyInit | null = isNoContent ? null : backendResponse.body;
+    const isBrowserAuthResponse =
+      request.method === "POST" &&
+      (targetUrl.pathname.endsWith("/api/auth/login") || targetUrl.pathname.endsWith("/api/auth/register"));
+
+    if (isBrowserAuthResponse && !isNoContent) {
+      try {
+        const authPayload: unknown = await backendResponse.json();
+        if (typeof authPayload === "object" && authPayload !== null && !Array.isArray(authPayload)) {
+          const { token: _token, ...browserPayload } = authPayload as Record<string, unknown>;
+          responseBody = JSON.stringify(browserPayload);
+          resHeaders.set("content-type", "application/json; charset=utf-8");
+        } else {
+          responseBody = JSON.stringify(authPayload);
+          resHeaders.set("content-type", "application/json; charset=utf-8");
+        }
+      } catch {
+        responseBody = null;
+      }
+    }
 
     const response = new NextResponse(responseBody, {
       status: backendResponse.status,
@@ -119,7 +150,10 @@ async function proxyRequest(
     return response;
   } catch (err: unknown) {
     clearTimeout(timeoutId);
-    console.error("Next.js proxy error forwarding to", targetUrl.toString(), err);
+    if (requestBodyTooLarge) {
+      return NextResponse.json({ detail: "Request body exceeds the 25 MiB upload limit." }, { status: 413 });
+    }
+    console.error("Next.js proxy error forwarding to", apiOrigin, err);
     return NextResponse.json(
       { detail: "Backend analysis service unreachable or timed out." },
       { status: 504 },

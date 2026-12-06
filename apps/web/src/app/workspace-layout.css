@@ -268,9 +268,35 @@
 .analysis-header-controls .primary-button { white-space: nowrap; }
 .analysis-header-controls .back-to-chat-btn { background: transparent; border-color: transparent; padding-inline: 8px; }
 
-.analysis-notice { color: var(--muted); font-size: 12px; line-height: 1.6; margin-bottom: 16px; }
-.analysis-notice summary { cursor: pointer; width: fit-content; }
-.analysis-notice p { max-width: 74ch; margin: 6px 0 0; }
+.analysis-notice {
+  margin: 0 0 18px;
+  border: 1px solid var(--card-border);
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  background: var(--card-bg-subtle);
+  padding: 11px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.analysis-notice strong { color: var(--ink); font-size: 11px; letter-spacing: .03em; }
+.analysis-notice p { max-width: 78ch; margin: 4px 0 0; }
+
+.copilot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card-bg);
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.copilot-badge svg { color: var(--blue-hover); }
 
 .analysis-workspace-container .analysis-tabs-bar {
   position: sticky;

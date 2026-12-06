@@ -4,10 +4,22 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.database.models import ChatMessage, ChatSession, Document, DocumentVersion, User
+from app.security.tokens import SESSION_COOKIE
 
 
 def test_delete_chat_session_not_in_db(client: TestClient):
     # Deleting a session that only existed in client-side storage should succeed gracefully
+    reg_res = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Chat Tester",
+            "email": f"chat-local-{uuid.uuid4().hex[:8]}@example.com",
+            "password": "StrongPassword123!",
+            "confirmPassword": "StrongPassword123!",
+        },
+    )
+    assert reg_res.status_code == status.HTTP_201_CREATED
+
     res = client.delete("/api/chats/session-client-12345")
     assert res.status_code == status.HTTP_200_OK
     data = res.json()
@@ -31,6 +43,7 @@ def test_delete_chat_session_with_database_records(client: TestClient, db_sessio
     )
     assert reg_res.status_code == status.HTTP_201_CREATED
     user_id = uuid.UUID(reg_res.json()["user"]["id"])
+    owner_cookie = client.cookies.get(SESSION_COOKIE)
 
     doc = Document(
         name="Test Contract",
@@ -77,7 +90,36 @@ def test_delete_chat_session_with_database_records(client: TestClient, db_sessio
     assert db_session.get(ChatSession, chat_session.id) is not None
     assert db_session.query(ChatMessage).filter_by(session_id=chat_session.id).count() == 2
 
-    # Call delete endpoint
+    # An unauthenticated caller must not be able to delete a persisted session.
+    client.cookies.clear()
+    unauthenticated_res = client.delete(f"/api/chats/{session_id_str}")
+    assert unauthenticated_res.status_code == status.HTTP_401_UNAUTHORIZED
+    unauthenticated_alias_res = client.delete(f"/api/chat-sessions/{session_id_str}")
+    assert unauthenticated_alias_res.status_code == status.HTTP_401_UNAUTHORIZED
+    db_session.expire_all()
+    assert db_session.get(ChatSession, chat_session.id) is not None
+    assert db_session.query(ChatMessage).filter_by(session_id=chat_session.id).count() == 2
+
+    # A different authenticated user must not be able to delete the session.
+    other_user_res = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Other Chat Tester",
+            "email": f"chat-other-{uuid.uuid4().hex[:8]}@example.com",
+            "password": "StrongPassword123!",
+            "confirmPassword": "StrongPassword123!",
+        },
+    )
+    assert other_user_res.status_code == status.HTTP_201_CREATED
+    other_user_delete = client.delete(f"/api/chats/{session_id_str}")
+    assert other_user_delete.status_code == status.HTTP_200_OK
+    assert other_user_delete.json()["deleted_from_database"] is False
+    db_session.expire_all()
+    assert db_session.get(ChatSession, chat_session.id) is not None
+    assert db_session.query(ChatMessage).filter_by(session_id=chat_session.id).count() == 2
+
+    # The owning user retains the existing delete behavior.
+    client.cookies.set(SESSION_COOKIE, owner_cookie)
     res = client.delete(f"/api/chats/{session_id_str}")
     assert res.status_code == status.HTTP_200_OK
     data = res.json()

@@ -246,10 +246,10 @@ function AnalysisContent() {
         </div>
       </div>
 
-      <details className="analysis-notice">
-        <summary>{t("analysis.disclaimer_title")}</summary>
+      <aside className="analysis-notice" role="note">
+        <strong>{t("analysis.disclaimer_title")}</strong>
         <p>{t("analysis.disclaimer_text")}</p>
-      </details>
+      </aside>
 
       {/* Error / Missing API Key Banner */}
       {error && (

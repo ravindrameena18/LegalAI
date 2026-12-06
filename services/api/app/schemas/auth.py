@@ -46,8 +46,8 @@ class RegisterRequest(BaseModel):
     @classmethod
     def validate_role(cls, value: str) -> str:
         normalized = value.strip().upper()
-        if normalized not in {"ADMIN", "LAWYER", "CLIENT"}:
-            raise ValueError("Role must be one of ADMIN, LAWYER, or CLIENT.")
+        if normalized not in {"LAWYER", "CLIENT"}:
+            raise ValueError("Role must be one of LAWYER or CLIENT.")
         return normalized
 
     @model_validator(mode="after")

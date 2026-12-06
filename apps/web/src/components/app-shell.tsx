@@ -18,7 +18,6 @@ import {
   ScaleIcon,
   SettingsIcon,
   SidebarCollapseIcon,
-  SparklesIcon,
   TrashIcon,
   XIcon,
 } from "./icons";
@@ -34,6 +33,7 @@ import { useLanguage } from "@/lib/language-context";
 import type { TranslationKey } from "@/lib/translations";
 import { SettingsModal } from "./settings-modal";
 import { HelpDocsModal } from "./help-docs-modal";
+import { BrandMark } from "./brand-mark";
 
 interface NavItem {
   icon?: (props: { size?: number; className?: string }) => React.JSX.Element;
@@ -297,16 +297,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Open sidebar"
               title="Open sidebar"
             >
-              <span className="brand-mark">
-                {androidApp ? <SparklesIcon size={15} /> : <SidebarCollapseIcon size={16} />}
-              </span>
+              <SidebarCollapseIcon size={16} />
             </button>
           ) : (
             <>
               {!desktopApp && <Link className="brand" href="/dashboard" title="LegalAI Home">
-                {androidApp && <span className="brand-mark">
-                  <SparklesIcon size={15} />
-                </span>}
+                <BrandMark className="brand-mark" />
                 <span className="brand-copy">
                   LegalAI
                   <span className="brand-subtitle">{isHindi ? "दस्तावेज़ बुद्धिमत्ता" : "Document Intelligence"}</span>

@@ -6,14 +6,13 @@ from app.services.legal_sources.base_connector import BaseSourceConnector
 
 class SupremeCourtConnector(BaseSourceConnector):
     """
-    Verified connector for Supreme Court of India official judgments.
-    Canonical official portal: https://main.sci.gov.in/judgments
-    Enforces strict zero-hallucination standards.
+    Static local case reference index with a link to the official Supreme Court portal.
+    The connector does not query or verify live court records.
     """
 
     source_id = "supreme_court_india"
     source_name = "Supreme Court of India"
-    source_type = "Official Apex Court Registry"
+    source_type = "Static case references; official portal link"
     base_url = "https://main.sci.gov.in/judgments"
 
     VERIFIED_BENCHMARK_CASES: list[dict[str, Any]] = [
@@ -559,10 +558,10 @@ class SupremeCourtConnector(BaseSourceConnector):
             id=self.source_id,
             name=self.source_name,
             source_type=self.source_type,
-            description="Authoritative repository of Supreme Court of India published judgments, orders, and Constitution Bench decisions.",
+            description="LegalAI local case reference index linking to the official Supreme Court portal. This API does not query the live registry.",
             official_url=self.base_url,
-            status="CONNECTED",
-            retrieved_at=datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC"),
+            status="OFFICIAL_PORTAL",
+            retrieved_at="Local reference data; no live registry query",
         )
 
     async def search_cases(self, query: str, filters: dict[str, Any] | None = None) -> list[CaseLawResponse]:
@@ -573,7 +572,17 @@ class SupremeCourtConnector(BaseSourceConnector):
         sort_by = f.get("sort_by", "relevance")
 
         results: list[CaseLawResponse] = []
-        retrieved_time = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
+        indexed_at = "Local reference data; no live registry query"
+
+        def as_local_reference(item: dict[str, Any]) -> CaseLawResponse:
+            return CaseLawResponse(
+                **{
+                    **item,
+                    "source": "LegalAI local case reference index",
+                    "source_type": "Static reference; confirm at official portal",
+                    "retrieved_at": indexed_at,
+                }
+            )
 
         for item in self.VERIFIED_BENCHMARK_CASES:
             # Court filter
@@ -590,7 +599,7 @@ class SupremeCourtConnector(BaseSourceConnector):
 
             # Match criteria
             if not q:
-                results.append(CaseLawResponse(**item, retrieved_at=retrieved_time))
+                results.append(as_local_reference(item))
                 continue
 
             tokens = q.split()
@@ -608,7 +617,7 @@ class SupremeCourtConnector(BaseSourceConnector):
                 matched = True
 
             if matched:
-                results.append(CaseLawResponse(**item, retrieved_at=retrieved_time))
+                results.append(as_local_reference(item))
 
         # Sorting
         if sort_by == "date_desc":

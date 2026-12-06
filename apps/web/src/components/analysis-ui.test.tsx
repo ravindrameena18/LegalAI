@@ -251,11 +251,11 @@ describe("Analysis Workspace Frontend UI", () => {
     render(<AnalysisPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Risks Assessment/i)).toBeInTheDocument();
+      expect(screen.getByText(/Risk Assessment/i)).toBeInTheDocument();
     });
 
     // Click Risks Assessment tab
-    const risksTab = screen.getByRole("tab", { name: /Risks Assessment/i });
+    const risksTab = screen.getByRole("tab", { name: /Risk Assessment/i });
     fireEvent.click(risksTab);
 
     // Verify risk card appears with CRITICAL severity
@@ -422,10 +422,10 @@ describe("Analysis Workspace Frontend UI", () => {
     render(<AnalysisPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Risks Assessment/i)).toBeInTheDocument();
+      expect(screen.getByText(/Risk Assessment/i)).toBeInTheDocument();
     });
 
-    const risksTab = screen.getByRole("tab", { name: /Risks Assessment/i });
+    const risksTab = screen.getByRole("tab", { name: /Risk Assessment/i });
     fireEvent.click(risksTab);
 
     await waitFor(() => {

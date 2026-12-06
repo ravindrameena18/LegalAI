@@ -4,6 +4,7 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
+from sqlalchemy.orm import Session
 
 from app.storage import get_storage_service
 
@@ -185,6 +186,14 @@ def test_oversized_file_rejected(client: TestClient, auth_tokens: dict[str, str]
     token = auth_tokens["token_a"]
     from app.api import documents as doc_module
     monkeypatch.setattr(doc_module.settings, "max_upload_bytes", 100)
+    original_validator = doc_module.validate_uploaded_file
+    observed_content_lengths: list[int] = []
+
+    def observe_read_bound(*args, **kwargs):
+        observed_content_lengths.append(len(kwargs["content"]))
+        return original_validator(*args, **kwargs)
+
+    monkeypatch.setattr(doc_module, "validate_uploaded_file", observe_read_bound)
 
     res = client.post(
         "/api/documents/upload",
@@ -192,6 +201,7 @@ def test_oversized_file_rejected(client: TestClient, auth_tokens: dict[str, str]
         files={"file": ("large.txt", b"A" * 500, "text/plain")},
     )
     assert res.status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+    assert observed_content_lengths == [101]
 
 
 def test_scanned_pdf_marked_ocr_required(client: TestClient, auth_tokens: dict[str, str]) -> None:
