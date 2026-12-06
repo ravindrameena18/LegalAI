@@ -8,11 +8,12 @@ const site = new URL(siteUrl);
 if (site.protocol !== "https:") throw new Error("LegalAI requires an HTTPS URL.");
 app.setAppUserModelId("com.legalai.desktop");
 
-const titleBar = { color: "#0e131e", symbolColor: "#e5edf9", height: 44 };
+const authTitleBar = { color: "#18312e", symbolColor: "#f0f2eb" };
+const titleBar = { ...authTitleBar, height: 44 };
 const themeColors = new Map([
   ["light", { color: "#fcfcfd", symbolColor: "#182337" }],
   ["dark", { color: "#101115", symbolColor: "#e5edf9" }],
-  ["dark-navy", titleBar]
+  ["dark-navy", { color: "#0e131e", symbolColor: "#e5edf9" }]
 ]);
 
 app.whenReady().then(async () => {
@@ -52,13 +53,16 @@ app.whenReady().then(async () => {
     if (target?.origin !== site.origin) event.preventDefault();
   };
   const contents = page.webContents;
-  const syncTheme = (event, theme) => {
+  const syncTheme = (event, payload) => {
     if (event.sender !== contents || event.senderFrame !== contents.mainFrame) return;
-    if (URL.parse(event.senderFrame.url)?.origin !== site.origin || !themeColors.has(theme)) return;
-    const colors = themeColors.get(theme);
+    if (URL.parse(event.senderFrame.url)?.origin !== site.origin) return;
+    const theme = typeof payload === "string" ? payload : payload?.theme;
+    const authPage = typeof payload === "object" && payload !== null && payload.authPage === true;
+    if (!themeColors.has(theme)) return;
+    const colors = authPage ? authTitleBar : themeColors.get(theme);
     window.setTitleBarOverlay({ ...titleBar, ...colors });
     window.setBackgroundColor(colors.color);
-    window.webContents.send("titlebar-theme", theme);
+    window.webContents.send("titlebar-theme", authPage ? "auth" : theme);
   };
   ipcMain.on("workspace-theme", syncTheme);
   contents.on("will-navigate", (event, url) => {

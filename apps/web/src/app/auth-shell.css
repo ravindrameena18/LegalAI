@@ -291,6 +291,16 @@
   .auth-disclaimer { padding-top: 12px; }
 }
 
+@media (min-width: 941px) and (max-height: 780px) {
+  :root[data-desktop-app="true"] .auth-story { padding: 26px 42px; }
+  :root[data-desktop-app="true"] .auth-story-content { padding-block: 26px; }
+  :root[data-desktop-app="true"] .auth-story-content h2 { font-size: clamp(34px, 4vw, 50px); }
+  :root[data-desktop-app="true"] .auth-story-intro { margin: 14px 0 20px; font-size: 13px; }
+  :root[data-desktop-app="true"] .auth-workflow-list li { padding: 10px 0; }
+  :root[data-desktop-app="true"] .auth-main { padding-block: 28px 20px; }
+  :root[data-desktop-app="true"] .auth-disclaimer { padding-top: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-page *, .auth-page *::before, .auth-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
