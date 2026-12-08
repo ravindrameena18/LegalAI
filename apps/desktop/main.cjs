@@ -1,11 +1,13 @@
+const fs = require("node:fs");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
-const { app, BrowserWindow, Menu, Notification, WebContentsView, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, Menu, Notification, WebContentsView, ipcMain, screen, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const { siteUrl } = require("./site.json");
 
 const site = new URL(siteUrl);
 if (site.protocol !== "https:") throw new Error("LegalAI requires an HTTPS URL.");
+const workspaceUrl = new URL("/dashboard", site);
 app.setAppUserModelId("com.legalai.desktop");
 
 const authTitleBar = { color: "#18312e", symbolColor: "#f0f2eb" };
@@ -16,11 +18,53 @@ const themeColors = new Map([
   ["dark-navy", { color: "#0e131e", symbolColor: "#e5edf9" }]
 ]);
 
+const defaultWindowBounds = { width: 1200, height: 850 };
+
+function clamp(value, minimum, maximum) {
+  return Math.max(minimum, Math.min(value, maximum));
+}
+
+function readWindowState() {
+  try {
+    const statePath = path.join(app.getPath("userData"), "window-state.json");
+    const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
+    const bounds = state?.bounds;
+    if (!bounds || ![bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite)) return null;
+    if (bounds.width < 320 || bounds.height < 240) return null;
+
+    const { workArea } = screen.getDisplayMatching(bounds);
+    const width = Math.max(540, Math.min(Math.round(bounds.width), workArea.width));
+    const height = Math.max(420, Math.min(Math.round(bounds.height), workArea.height));
+    return {
+      bounds: {
+        x: Math.round(clamp(bounds.x, workArea.x - width + 96, workArea.x + workArea.width - 96)),
+        y: Math.round(clamp(bounds.y, workArea.y, workArea.y + workArea.height - 80)),
+        width,
+        height,
+      },
+      maximized: state.maximized === true,
+      fullScreen: state.fullScreen === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
+  const savedWindowState = readWindowState();
+  const primaryWorkArea = screen.getPrimaryDisplay().workArea;
+  const defaultBounds = {
+    width: Math.max(540, Math.min(defaultWindowBounds.width, primaryWorkArea.width)),
+    height: Math.min(defaultWindowBounds.height, primaryWorkArea.height),
+  };
+  const initialBounds = savedWindowState?.bounds ?? {
+    ...defaultBounds,
+    x: Math.round(primaryWorkArea.x + (primaryWorkArea.width - defaultBounds.width) / 2),
+    y: Math.round(primaryWorkArea.y + (primaryWorkArea.height - defaultBounds.height) / 2),
+  };
   const window = new BrowserWindow({
-    width: 1200,
-    height: 850,
+    ...initialBounds,
     title: "LegalAI",
     icon: path.join(__dirname, "icon.png"),
     minWidth: 540,
@@ -32,6 +76,56 @@ app.whenReady().then(async () => {
       sandbox: true
     }
   });
+  let normalBounds = { ...initialBounds };
+  let wasMaximized = savedWindowState?.maximized ?? false;
+  let wasFullScreen = savedWindowState?.fullScreen ?? false;
+  let saveWindowStateTimer;
+  const persistWindowState = () => {
+    if (window.isDestroyed()) return;
+    if (!window.isMinimized()) {
+      wasMaximized = window.isMaximized();
+      wasFullScreen = window.isFullScreen();
+      if (!wasMaximized && !wasFullScreen) normalBounds = window.getBounds();
+    }
+
+    try {
+      const directory = app.getPath("userData");
+      const statePath = path.join(directory, "window-state.json");
+      const temporaryPath = `${statePath}.tmp`;
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(temporaryPath, JSON.stringify({
+        bounds: normalBounds,
+        maximized: wasMaximized,
+        fullScreen: wasFullScreen,
+      }));
+      fs.renameSync(temporaryPath, statePath);
+    } catch (error) {
+      console.warn("LegalAI window state:", error.message);
+    }
+  };
+  const queueWindowStateSave = () => {
+    clearTimeout(saveWindowStateTimer);
+    saveWindowStateTimer = setTimeout(persistWindowState, 180);
+  };
+  for (const event of [
+    "move",
+    "resize",
+    "maximize",
+    "unmaximize",
+    "minimize",
+    "restore",
+    "enter-full-screen",
+    "leave-full-screen",
+  ]) {
+    window.on(event, queueWindowStateSave);
+  }
+  window.on("close", () => {
+    clearTimeout(saveWindowStateTimer);
+    persistWindowState();
+  });
+  if (savedWindowState?.fullScreen) window.setFullScreen(true);
+  else if (savedWindowState?.maximized) window.maximize();
+
   const page = new WebContentsView({
     webPreferences: {
       preload: path.join(__dirname, "workspace-theme.cjs"),
@@ -157,11 +251,11 @@ app.whenReady().then(async () => {
       await delay(2500);
     }
     if (window.isDestroyed()) return;
-    await contents.loadURL(site.href);
+    await contents.loadURL(workspaceUrl.href);
   } catch (error) {
     if (window.isDestroyed() || error.code === "ERR_ABORTED") return;
     const message = `<title>LegalAI</title><h1>Could not connect to LegalAI</h1>
-      <p>Check your internet connection and try again.</p><a href="${site.origin}">Try again</a>`;
+      <p>Check your internet connection and try again.</p><a href="${workspaceUrl.href}">Try again</a>`;
     await contents.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(message)}`);
   }
 });

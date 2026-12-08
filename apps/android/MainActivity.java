@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
                 android.os.SystemClock.sleep(2500);
             }
             runOnUiThread(() -> {
-                if (!destroyed) browser.loadUrl(ReleaseConfig.SITE_URL);
+                if (!destroyed) browser.loadUrl(ReleaseConfig.SITE_URL + "/dashboard");
             });
         }, "LegalAI startup").start();
     }

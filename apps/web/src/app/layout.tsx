@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     default: "LegalAI | Document Intelligence",
     template: "%s | LegalAI",
   },
-  description: "AI-powered legal document analysis and decision support.",
+  description: "Review legal documents, compare versions, and explore legal references in one focused LegalAI workspace.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

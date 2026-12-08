@@ -36,14 +36,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function isAuthPage(pathname: string | null): boolean {
-  return pathname === "/login" || pathname === "/register";
+function isPublicPage(pathname: string | null): boolean {
+  return pathname === "/" || pathname === "/login" || pathname === "/register";
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() => !isAuthPage(pathname));
+  const [isLoading, setIsLoading] = useState<boolean>(() => !isPublicPage(pathname));
   const [error, setError] = useState<string | null>(null);
   const authSessionRef = useRef<number>(0);
 
@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     clearLegacyAuthState();
-    if (isAuthPage(pathname)) return;
+    if (isPublicPage(pathname)) return;
 
     let isMounted = true;
     const currentSession = authSessionRef.current;
