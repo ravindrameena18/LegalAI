@@ -18,6 +18,28 @@
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Keep the long create-account form scrollable without Chromium's bulky bar. */
+.auth-page:has(.password-rules) {
+  scrollbar-color: rgb(25 60 53 / 42%) transparent;
+  scrollbar-width: thin;
+}
+.auth-page:has(.password-rules)::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.auth-page:has(.password-rules)::-webkit-scrollbar-track {
+  background: transparent;
+}
+.auth-page:has(.password-rules)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgb(25 60 53 / 42%);
+  background-clip: padding-box;
+}
+.auth-page:has(.password-rules)::-webkit-scrollbar-thumb:hover {
+  background-color: #47766b;
+}
+
 .auth-story {
   position: relative;
   display: flex;
