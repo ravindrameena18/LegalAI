@@ -1,0 +1,200 @@
+/* Research and report pages share a heading scale, focus treatment and actions. */
+.main-content :is(.research-page-container, .reports-page-container) {
+  --action-bg: #09675f;
+  --action-hover: #07544d;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 40px) clamp(16px, 3vw, 32px) 64px;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+.main-content :is(.research-main-title, .reports-title) {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(32px, 3.4vw, 44px);
+  line-height: 1.12;
+  color: var(--ink-heading);
+  letter-spacing: -.025em;
+}
+
+.main-content :is(.research-subtitle, .reports-subtitle) {
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+:is(.research-page-container, .reports-page-container) :is(button, a, select, input, textarea, summary):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+:is(.research-page-container, .reports-page-container) :is(button, summary, select) { cursor: pointer; }
+:is(.research-page-container, .reports-page-container) button:disabled { cursor: not-allowed; opacity: .6; }
+
+:is(.research-page-container, .reports-page-container) :is(.primary-button-modern, .research-search-submit-btn, .card-view-btn, .btn-primary) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--action-bg);
+  color: white;
+  transition: background 150ms ease;
+}
+:is(.research-page-container, .reports-page-container) :is(.primary-button-modern, .research-search-submit-btn, .card-view-btn, .btn-primary):hover:not(:disabled) {
+  background: var(--action-hover);
+  transform: none;
+}
+
+/* Reports */
+.reports-page-container .reports-toolbar,
+.reports-page-container .reports-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reports-page-container .reports-warning {
+  background: var(--amber-subtle);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 6px 14px;
+}
+.reports-warning button { min-height: 44px; color: var(--blue); font-weight: 600; }
+.reports-toolbar :is(.toolbar-search-wrap, select) {
+  min-height: 46px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  padding-inline: 14px;
+  border-radius: 10px;
+}
+.reports-toolbar .toolbar-search-wrap { flex: 1 1 280px; max-width: 480px; }
+.reports-toolbar .toolbar-search-icon { color: var(--muted); flex-shrink: 0; }
+.reports-toolbar .toolbar-search-input { min-width: 0; font-size: 16px; }
+.reports-toolbar .toolbar-search-input::placeholder { color: var(--muted); }
+.reports-toolbar [role="status"] { margin-inline-start: auto; }
+.reports-page-container .reports-list-grid { gap: 16px; }
+.reports-page-container .report-card-icon {
+  background: var(--blue-subtle);
+  color: var(--blue);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.reports-page-container :is(.reports-empty-note, .report-item-card) {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: clamp(16px, 2.2vw, 24px);
+  border-radius: 16px;
+  box-shadow: 0 2px 5px rgb(14 64 49 / 3%);
+}
+.reports-page-container .reports-empty-note {
+  padding-block: clamp(36px, 7vw, 78px);
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+}
+.reports-empty-note .report-card-icon { width: 64px; height: 64px; border-radius: 50%; }
+.reports-page-container .reports-empty-note h2 { font-size: 22px; font-weight: 600; margin: 6px 0 0; }
+.reports-page-container .reports-empty-note p { max-width: 43ch; font-size: 15px; margin-bottom: 10px; }
+.reports-page-container .report-name { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.report-name span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+.reports-page-container .report-submeta { gap: 4px 18px; }
+.reports-page-container .report-submeta strong { color: inherit; }
+.report-summary summary { color: var(--blue); font-weight: 600; font-size: 14px; line-height: 44px; }
+.report-summary p { font-size: 15px; line-height: 1.7; white-space: pre-line; color: var(--ink); }
+.reports-page-container .report-card-footer { border-color: var(--line); }
+.reports-page-container .report-actions-wrap { margin-inline-start: auto; }
+.reports-page-container .report-card-footer :is(.status-pill, .risk-pill) {
+  font-size: 12px;
+  border: 0;
+  padding: 6px 10px;
+  line-height: 1.35;
+  letter-spacing: .015em;
+  font-weight: 600;
+}
+.reports-page-container .status-pill { text-transform: none; background: var(--surface); color: var(--muted); }
+[data-theme="light"] .reports-page-container :is(.severity-high, .severity-critical) { background: #fceae5; color: #a2361d; }
+[data-theme="light"] .reports-page-container .severity-medium { background: #fff3d5; color: #844e09; }
+[data-theme="light"] .reports-page-container .severity-low { background: #e3f5ed; color: #12644e; }
+.reports-page-container .doc-row-action-btn,
+.research-page-container .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: auto;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+.reports-page-container .doc-row-action-btn.view-btn {
+  color: var(--blue);
+  background: var(--blue-subtle);
+  border-color: transparent;
+}
+.reports-page-container .doc-row-action-btn:not(:disabled):hover,
+.research-page-container .btn-secondary:hover {
+  color: var(--ink);
+  background: var(--sidebar-hover);
+  border-color: var(--blue);
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .reports-page-container :is(.reports-toolbar .toolbar-search-wrap, .primary-button-modern, .report-actions-wrap) { width: 100%; max-width: 100%; }
+  .reports-page-container .report-actions-wrap > * { flex: 1 1 auto; }
+  .reports-page-container .report-card-top { gap: 10px; }
+  .reports-page-container .report-card-top .report-card-icon { width: 32px; height: 36px; }
+}
+
+/* The PDF/print action is per report or brief, never the full workspace. */
+@media print {
+  :is(html, body, .app-frame, .main-viewport, .main-content, .reports-page-container, .reports-list-grid, .research-page-container, .research-modal-backdrop, .research-brief-modal, .research-modal-body):has(:is([data-print-report], .brief-document-sheet)) {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: white;
+    box-shadow: none;
+    border: 0;
+  }
+  .app-frame:has(:is([data-print-report], .brief-document-sheet)) :is(.sidebar, .topbar, .reports-header-bar, .reports-toolbar, .report-item-card:not([data-print-report]), .report-actions-wrap, .research-top-header, .research-layout-grid, .research-modal-header, .brief-actions-top-bar) {
+    display: none;
+  }
+  .app-frame :is([data-print-report], .brief-document-sheet) {
+    display: block;
+    background: white;
+    color: black;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    --ink: black;
+    --muted: #354445;
+    --blue: #09675f;
+  }
+  [data-print-report] .report-summary::details-content { content-visibility: visible; }
+  [data-print-report] .report-card-footer { margin-block-start: 20px; }
+}

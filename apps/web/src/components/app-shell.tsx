@@ -16,6 +16,8 @@ import {
   MenuIcon,
   PlusIcon,
   ScaleIcon,
+  SparklesIcon,
+  HistoryIcon,
   SettingsIcon,
   SidebarCollapseIcon,
   TrashIcon,
@@ -33,6 +35,7 @@ import { useLanguage } from "@/lib/language-context";
 import type { TranslationKey } from "@/lib/translations";
 import { SettingsModal } from "./settings-modal";
 import { HelpDocsModal } from "./help-docs-modal";
+import { LanguageButton } from "./language-button";
 import { BrandMark } from "./brand-mark";
 
 interface NavItem {
@@ -50,10 +53,10 @@ const navigationItems: NavItem[] = [
   { icon: HomeIcon, label: "Dashboard", translationKey: "nav.dashboard", href: "/dashboard", ariaLabel: "Dashboard" },
   { icon: FileTextIcon, label: "Documents", translationKey: "nav.documents", href: "/documents" },
   { icon: CompareIcon, label: "Compare", translationKey: "nav.compare", href: "/compare" },
-  { glyph: "✦", label: "Analysis", translationKey: "nav.analysis", href: "/analysis", roles: ["LAWYER", "ADMIN"] },
+  { icon: SparklesIcon, label: "Analysis", translationKey: "nav.analysis", href: "/analysis", roles: ["LAWYER", "ADMIN"] },
   { icon: ScaleIcon, label: "Legal Research", translationKey: "nav.research", href: "/research", roles: ["LAWYER", "ADMIN"] },
   { icon: BarChartIcon, label: "Reports", translationKey: "nav.reports", href: "/reports" },
-  { glyph: "📋", label: "Audit Logs", translationKey: "nav.audit_logs", href: "/audit-logs", roles: ["ADMIN"] },
+  { icon: HistoryIcon, label: "Audit Logs", translationKey: "nav.audit_logs", href: "/audit-logs", roles: ["ADMIN"] },
 ];
 
 function getInitials(name: string): string {
@@ -783,11 +786,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <MenuIcon size={20} />
             </button>
             <span className="workspace-heading">
-              {pageTitles[pathname?.split("/")[1] || ""] ?? "AI Copilot"}
+              {pageTitles[pathname?.split("/")[1] || ""] ?? (isHindi ? "AI सहायक" : "AI Assistant")}
             </span>
           </div>
 
           <div className="topbar-meta">
+            <LanguageButton />
+            <button className="quick-help" type="button" aria-label={isHindi ? "सहायता" : "Help"} onClick={() => setIsHelpDocsOpen(true)}><HelpCircleIcon size={21}/></button>
             {user ? (
               <span className="role-meta-badge">
                 <strong>{user.role}</strong>

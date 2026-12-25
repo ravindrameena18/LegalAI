@@ -5,6 +5,8 @@ import { LanguageProvider } from "@/lib/language-context";
 import "./globals.css";
 import "./workspace-layout.css";
 import "./auth-shell.css";
+import "./review-refresh.css";
+import "./research-refresh.css";
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark-navy" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="dark light" />
         <script
@@ -29,8 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     document.documentElement.setAttribute('data-theme', t);
                     document.documentElement.style.colorScheme = t === 'light' ? 'light' : 'dark';
                   } else {
-                    document.documentElement.setAttribute('data-theme', 'dark-navy');
-                    document.documentElement.style.colorScheme = 'dark';
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    document.documentElement.style.colorScheme = 'light';
                   }
                   var l = localStorage.getItem('legalai-language');
                   if (l === 'hi' || l === 'हिंदी (Hindi)') {

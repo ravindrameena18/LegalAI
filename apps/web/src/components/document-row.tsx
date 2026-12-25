@@ -15,7 +15,7 @@ import type { DocumentItem } from "@/lib/api-client";
 
 interface DocumentRowProps {
   document: DocumentItem;
-  onAnalyze: (id: string) => void;
+  onAnalyze?: (id: string) => void;
   onDelete: (id: string, name: string) => void;
   onUnlock?: (doc: DocumentItem) => void;
   downloadUrl: string;
@@ -51,10 +51,11 @@ export function DocumentRow({
   downloadUrl,
   isAnalyzing = false,
 }: DocumentRowProps) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isReady = document.processing_status === "ready";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   // Close menu on click outside or escape key
   useEffect(() => {
@@ -67,9 +68,13 @@ export function DocumentRow({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
     };
 
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     window.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -82,14 +87,14 @@ export function DocumentRow({
     <div className="doc-item-row">
       <div className="doc-item-main">
         <div className="doc-item-icon-wrap">
-          <FileTextIcon size={18} className="doc-icon-svg" />
+          <FileTextIcon size={23} className="doc-icon-svg" />
           <span className={`format-badge format-${document.file_type.toLowerCase()}`}>
             {document.file_type.toUpperCase()}
           </span>
         </div>
 
         <div className="doc-item-details">
-          <Link href={`/documents/${document.id}`} className="doc-item-title">
+          <Link href={`/documents/${document.id}`} className="doc-item-title" title={document.name}>
             {document.name}
           </Link>
           <div className="doc-item-submeta">
@@ -106,7 +111,7 @@ export function DocumentRow({
         <span className={`status-pill status-${document.processing_status.toLowerCase()}`}>
           {document.processing_status === "password_required" ? (
             <>
-              <LockIcon size={12} className="inline mr-1" />
+              <LockIcon size={16} className="inline mr-1" />
               {language === "hi" ? "पासवर्ड आवश्यक" : "Password Required"}
             </>
           ) : document.processing_status === "ocr_required" ? (
@@ -127,9 +132,9 @@ export function DocumentRow({
             className="doc-row-action-btn unlock-btn"
             onClick={() => onUnlock(document)}
             title={language === "hi" ? "पासवर्ड-सुरक्षित PDF अनलॉक करें" : "Unlock password-protected PDF"}
-            aria-label={`Unlock ${document.name}`}
+            aria-label={language === "hi" ? `${document.name} अनलॉक करें` : `Unlock ${document.name}`}
           >
-            <LockIcon size={12} />
+            <LockIcon size={16} />
             <span>{language === "hi" ? "अनलॉक" : "Unlock"}</span>
           </button>
         )}
@@ -139,7 +144,7 @@ export function DocumentRow({
           href={`/documents/${document.id}`}
           className="doc-row-action-btn view-btn"
           title={language === "hi" ? "दस्तावेज़ खोलें" : "Open document"}
-          aria-label={`Open ${document.name}`}
+          aria-label={language === "hi" ? `${document.name} खोलें` : `Open ${document.name}`}
         >
           <span>{language === "hi" ? "खोलें" : "Open"}</span>
         </Link>
@@ -150,29 +155,33 @@ export function DocumentRow({
           download={document.name}
           className="doc-row-action-btn download-btn"
           title={language === "hi" ? "मूल फ़ाइल डाउनलोड करें" : "Download original file"}
-          aria-label={`Download ${document.name}`}
+          aria-label={language === "hi" ? `${document.name} डाउनलोड करें` : `Download ${document.name}`}
         >
-          <DownloadIcon size={12} />
+          <DownloadIcon size={16} />
           <span>{language === "hi" ? "डाउनलोड" : "Download"}</span>
         </a>
 
-        {/* [✦ Analyze] */}
-        {isReady && (
+        {/* [Analyze] */}
+        {isReady && onAnalyze && (
           <button
             type="button"
             className="doc-row-action-btn analyze-btn"
             onClick={() => onAnalyze(document.id)}
             disabled={isAnalyzing}
-            title={language === "hi" ? "Google Gemini AI के साथ विश्लेषण करें" : "Analyze with Google Gemini AI"}
-            aria-label={`Analyze ${document.name}`}
+            title={language === "hi" ? "दस्तावेज़ का विश्लेषण करें" : "Analyze document"}
+            aria-label={language === "hi" ? `${document.name} का विश्लेषण करें` : `Analyze ${document.name}`}
           >
-            <SparklesIcon size={12} />
-            <span>{isAnalyzing ? (language === "hi" ? "विश्लेषण हो रहा है..." : "Analyzing...") : (language === "hi" ? "✦ विश्लेषण" : "✦ Analyze")}</span>
+            <SparklesIcon size={16} />
+            <span>{isAnalyzing ? (language === "hi" ? "विश्लेषण हो रहा है..." : "Analyzing...") : (language === "hi" ? "विश्लेषण" : "Analyze")}</span>
           </button>
         )}
 
         {/* [•••] Action Menu */}
-        <div className="doc-row-menu-container" ref={menuRef}>
+        <div className="doc-row-menu-container" ref={menuRef}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+          }}
+        >
           <button
             type="button"
             className={`doc-row-action-btn more-btn ${menuOpen ? "active" : ""}`}
@@ -180,16 +189,26 @@ export function DocumentRow({
             title={language === "hi" ? "अधिक विकल्प" : "More actions"}
             aria-label={language === "hi" ? `${document.name} के लिए अधिक विकल्प` : `More actions for ${document.name}`}
             aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            ref={menuButton}
           >
-            <MoreHorizontalIcon size={15} />
+            <MoreHorizontalIcon size={19} />
           </button>
 
           {menuOpen && (
-            <div className="doc-row-dropdown-menu" role="menu">
+            <div className="doc-row-dropdown-menu" role="menu"
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                event.preventDefault();
+                const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'));
+                const next = items.indexOf(event.target as HTMLElement) + (event.key === "ArrowDown" ? 1 : -1);
+                items[(next + items.length) % items.length]?.focus();
+              }}
+            >
               {document.processing_status === "password_required" && onUnlock && (
                 <button
                   type="button"
-                  className="dropdown-item text-amber-400"
+                  className="dropdown-item"
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
@@ -211,7 +230,7 @@ export function DocumentRow({
                 <span>{language === "hi" ? "खोलें" : "Open"}</span>
               </Link>
 
-              {isReady && (
+              {isReady && onAnalyze && (
                 <button
                   type="button"
                   className="dropdown-item"
@@ -222,7 +241,7 @@ export function DocumentRow({
                   }}
                   disabled={isAnalyzing}
                 >
-                  <SparklesIcon size={14} className="text-blue-400" />
+                  <SparklesIcon size={14} />
                   <span>{language === "hi" ? "विश्लेषण" : "Analyze"}</span>
                 </button>
               )}

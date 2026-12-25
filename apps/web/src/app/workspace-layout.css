@@ -407,3 +407,68 @@
   .analysis-workspace-container .analysis-tab,
   .reports-list-grid .report-item-card { transition: none; }
 }
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Newsreader;src:url(/fonts/newsreader.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url(/fonts/newsreader-italic.woff2);font-style:italic;font-weight:200 800;font-display:swap}
+@font-face{font-family:Devanagari;src:url(/fonts/noto-sans-devanagari.woff2);font-weight:100 900;font-display:swap}
+:root{--font-display:Newsreader,Devanagari,Georgia,serif}
+body{font-family:"DM Sans",Devanagari,system-ui,sans-serif}
+[data-theme=light]{
+ --bg:#fafaf6;--bg-gradient:var(--bg);--sidebar:#fff;--sidebar-hover:#eff5f2;--ink:#173636;--ink-heading:#102d34;--muted:#506562;--dim:#5b706c;
+ --blue:#09675f;--blue-hover:#07554e;--blue-subtle:#e4f2ee;--blue-glow:#09675f18;--line:#dce5e0;--line-subtle:#e5ebe6;--surface:#f2f6f2;--card-border:var(--line);--card-bg-subtle:#f6f8f5;--card-bg-hover:#eff6f2;
+ --avatar-bg:#def0eb;--avatar-text:#07554e;--avatar-border:#c6e2db;--profile-surface:#fff;--profile-border:#dce5e0;--input-placeholder:#61716c;
+}
+button:not(:disabled),summary{cursor:pointer}
+:focus-visible{outline:3px solid #c58024;outline-offset:3px}
+.public-logo,.language-switch,.quick-help{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.public-logo{font:600 30px/1 var(--font-display);letter-spacing:-.045em;color:#103b39}
+.public-logo svg{color:#09675f;margin-top:-5px}
+.language-switch,.quick-help{min-height:44px;font-weight:550}
+.quick-help{width:44px}
+.language-switch:hover,.quick-help:hover{color:#118478}
+.app-frame,.app-frame .sidebar{height:100dvh;max-height:100dvh}
+.app-frame .topbar,.app-frame .sidebar .sidebar-top-bar{height:66px;min-height:66px;max-height:66px;flex-basis:66px}
+.app-frame .topbar-meta{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.app-frame .role-meta-badge,.app-frame .role-ux-note{display:none}
+.app-frame .workspace-heading{font-size:17px;letter-spacing:-.02em;font-weight:600}
+.app-frame .brand-copy{font:600 25px/1 var(--font-display);letter-spacing:-.035em}
+.app-frame .brand-subtitle{font:500 10px/1.4 "DM Sans",sans-serif;letter-spacing:.02em;text-transform:none}
+.app-frame .brand-mark{color:var(--blue)}
+.app-frame .sidebar-action-container{padding:18px 16px 8px}
+.app-frame .sidebar .new-chat-btn,.app-frame .sidebar .collapsed-new-chat-btn{background:#09675f;color:white;border:none;min-height:44px;font-size:15px;cursor:pointer}
+.app-frame .sidebar .new-chat-btn:hover{background:#07554e}
+.app-frame .nav-group{padding:10px 14px}
+.app-frame .nav-label{font:650 11px/1.6 "DM Sans",sans-serif;letter-spacing:.09em}
+.app-frame .sidebar .nav-link{font-size:15px;min-height:44px;gap:13px}
+.app-frame .sidebar .nav-link .nav-icon-wrap{color:inherit}
+.app-frame .sidebar .nav-link:hover,.app-frame .sidebar-toggle-btn:hover,.app-frame .recent-chat-item-row:hover{background:var(--sidebar-hover);color:var(--ink)}
+.app-frame .sidebar .nav-link.active,.app-frame .sidebar .collapsed-nav-item.active{background:var(--blue-subtle);color:var(--blue);box-shadow:none;border-color:transparent}
+.app-frame .recent-chats-section{min-height:108px}
+.app-frame .recent-chat-link{font-size:14px;min-height:40px}
+.app-frame .recent-chat-delete-trigger{width:36px;height:36px}
+.app-frame .chat-empty-state-container{justify-content:safe center;max-width:760px}
+.app-frame .chat-empty-state-container>*{flex-shrink:0}
+.app-frame .empty-state-title,.app-frame .analysis-page-header h1,.app-frame .workspace-main h1,.app-frame .help-page-container h1{font:500 clamp(30px,3.3vw,44px)/1.16 var(--font-display)!important;text-wrap:balance;letter-spacing:-.03em}
+.app-frame .empty-state-subtitle{font-size:16px}
+.app-frame .copilot-badge{margin:0 auto 20px;color:var(--blue);font-size:12px;padding:8px 14px;background:var(--blue-subtle);border:none}
+.app-frame .copilot-document-actions{padding:16px;background:var(--card-bg);border:1px dashed var(--blue);box-shadow:0 6px 18px #21423a08}
+.app-frame .copilot-document-actions .upload-dropzone-card{max-width:none;justify-content:center;min-height:80px;background:var(--blue-subtle);border-radius:12px}
+.app-frame .copilot-document-actions .upload-dropzone-card:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+.app-frame .upload-icon-circle{background:#09675f;color:white}
+.app-frame .upload-text-group strong{font-size:16px;color:var(--blue)}
+.app-frame .upload-text-group small{font-size:13px;color:var(--muted)}
+.app-frame .chat-empty-state-container .prompt-chip{background:var(--card-bg);border:1px solid var(--line);color:var(--ink);font-size:14px;min-height:44px;border-radius:12px}
+.app-frame .chat-empty-state-container .prompt-chip:hover{border-color:var(--blue);background:var(--blue-subtle)}
+.app-frame .chat-textarea{font-size:16px}
+.app-frame .send-button:not(:disabled){background:#09675f;color:white}
+@media(max-width:800px){
+ .app-frame .sidebar:not(.mobile-open){visibility:hidden}
+ .app-frame .topbar{padding-inline:10px}
+ .app-frame .topbar-meta{gap:4px}
+ .app-frame .workspace-heading{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+ .app-frame .topbar-left{min-width:0}
+ .app-frame .mobile-menu-btn{min-width:44px;min-height:44px}
+ .app-frame .chat-empty-state-container{padding:20px 14px}
+ .app-frame .copilot-document-actions{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

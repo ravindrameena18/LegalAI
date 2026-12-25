@@ -4,11 +4,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
+import { useLanguage } from "@/lib/language-context";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const {isHindi: hi} = useLanguage();
   const { user, isAuthenticated, register, isLoading, error: authError, clearError } = useAuth();
 
   const [name, setName] = useState("");
@@ -46,24 +48,24 @@ export default function RegisterPage() {
     const trimmedEmail = email.trim();
 
     if (trimmedName.length < 2) {
-      setFormError("Full name must be at least 2 characters.");
+      setFormError((hi ? "कम से कम दो अक्षरों का नाम लिखें।" : "Full name must be at least 2 characters."));
       return;
     }
 
     if (!trimmedEmail) {
-      setFormError("Valid work email is required.");
+      setFormError((hi ? "सही ईमेल लिखें।" : "Valid work email is required."));
       return;
     }
 
     if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber || !hasSpecial) {
       setFormError(
-        "Password must be at least 8 characters and include uppercase, lowercase, number, and special character.",
+        (hi ? "पासवर्ड में कम से कम 8 अक्षर, अंग्रेज़ी के बड़े और छोटे अक्षर, अंक और चिह्न रखें।" : "Password must be at least 8 characters and include uppercase, lowercase, number, and special character."),
       );
       return;
     }
 
     if (password !== confirmPassword) {
-      setFormError("Passwords do not match.");
+      setFormError((hi ? "पासवर्ड अलग हैं।" : "Passwords do not match."));
       return;
     }
 
@@ -99,9 +101,9 @@ export default function RegisterPage() {
       <div className="auth-card-container">
         <div className="auth-surface-card">
           <div className="auth-header">
-            <span className="eyebrow">Identity & Access</span>
-            <h1>Create your LegalAI account</h1>
-            <p>Establish verified credentials for secure document intelligence.</p>
+
+            <h1>{hi ? "अपना LegalAI खाता बनाएँ" : "Create your LegalAI account"}</h1>
+            <p>{hi ? "खाते का प्रकार चुनें।" : "Choose a role to get started."}</p>
           </div>
 
           {activeError && (
@@ -113,13 +115,13 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="form-group">
-              <label htmlFor="name">Full Name</label>
+              <label htmlFor="name">{hi ? "पूरा नाम" : "Full Name"}</label>
               <input
                 id="name"
                 type="text"
                 name="name"
                 autoComplete="name"
-                placeholder="Jane Doe, Esq."
+                placeholder={hi ? "अपना नाम लिखें" : "Jane Doe, Esq."}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={isSubmitting || isLoading}
@@ -128,13 +130,13 @@ export default function RegisterPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="email">Work Email</label>
+              <label htmlFor="email">{hi ? "ईमेल" : "Work Email"}</label>
               <input
                 id="email"
                 type="email"
                 name="email"
                 autoComplete="email"
-                placeholder="attorney@lawfirm.com"
+                placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting || isLoading}
@@ -143,37 +145,37 @@ export default function RegisterPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="role">Workspace Role</label>
+              <label htmlFor="role">{hi ? "खाते का प्रकार" : "Workspace Role"}</label>
               <div className="role-selector">
                 <button
                   type="button"
                   className={`role-option ${role === "LAWYER" ? "active" : ""}`}
-                  onClick={() => setRole("LAWYER")}
+                  aria-pressed={role === "LAWYER"} onClick={() => setRole("LAWYER")}
                   disabled={isSubmitting || isLoading}
                 >
-                  <strong>Lawyer / Counsel</strong>
-                  <small>Full analysis &amp; drafting access</small>
+                  <strong>{hi ? "वकील" : "Lawyer / Counsel"}</strong>
+                  <small>{hi ? "विश्लेषण और शोध" : "Analysis and research"}</small>
                 </button>
                 <button
                   type="button"
                   className={`role-option ${role === "CLIENT" ? "active" : ""}`}
-                  onClick={() => setRole("CLIENT")}
+                  aria-pressed={role === "CLIENT"} onClick={() => setRole("CLIENT")}
                   disabled={isSubmitting || isLoading}
                 >
-                  <strong>Client / Reviewer</strong>
-                  <small>Document review &amp; reports</small>
+                  <strong>{hi ? "क्लाइंट / समीक्षक" : "Client / Reviewer"}</strong>
+                  <small>{hi ? "समीक्षा और रिपोर्ट" : "Document review and reports"}</small>
                 </button>
               </div>
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">{hi ? "पासवर्ड" : "Password"}</label>
               <input
                 id="password"
                 type="password"
                 name="password"
                 autoComplete="new-password"
-                placeholder="Minimum 8 characters"
+                placeholder={hi ? "कम से कम 8 अक्षर" : "Minimum 8 characters"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting || isLoading}
@@ -183,30 +185,30 @@ export default function RegisterPage() {
 
             <div className="password-rules">
               <span className={`rule-item ${hasMinLength ? "valid" : ""}`}>
-                {hasMinLength ? "✓" : "○"} 8+ chars
+                {hasMinLength ? "✓" : "○"} {hi ? "8+ अक्षर" : "8+ chars"}
               </span>
               <span className={`rule-item ${hasUppercase ? "valid" : ""}`}>
-                {hasUppercase ? "✓" : "○"} Uppercase
+                {hasUppercase ? "✓" : "○"} {hi ? "बड़ा अक्षर" : "Uppercase"}
               </span>
               <span className={`rule-item ${hasLowercase ? "valid" : ""}`}>
-                {hasLowercase ? "✓" : "○"} Lowercase
+                {hasLowercase ? "✓" : "○"} {hi ? "छोटा अक्षर" : "Lowercase"}
               </span>
               <span className={`rule-item ${hasNumber ? "valid" : ""}`}>
-                {hasNumber ? "✓" : "○"} Number
+                {hasNumber ? "✓" : "○"} {hi ? "अंक" : "Number"}
               </span>
               <span className={`rule-item ${hasSpecial ? "valid" : ""}`}>
-                {hasSpecial ? "✓" : "○"} Symbol
+                {hasSpecial ? "✓" : "○"} {hi ? "चिह्न" : "Symbol"}
               </span>
             </div>
 
             <div className="form-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
+              <label htmlFor="confirmPassword">{hi ? "पासवर्ड दोबारा लिखें" : "Confirm Password"}</label>
               <input
                 id="confirmPassword"
                 type="password"
                 name="confirmPassword"
                 autoComplete="new-password"
-                placeholder="Re-enter password"
+                placeholder={hi ? "फिर से पासवर्ड लिखें" : "Re-enter password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={isSubmitting || isLoading}
@@ -224,15 +226,13 @@ export default function RegisterPage() {
               className="auth-submit-button"
               disabled={isSubmitting || isLoading}
             >
-              {isSubmitting ? "Creating account..." : "Create workspace account"}
+              {isSubmitting ? (hi ? "कृपया रुकें…" : "Creating account...") : (hi ? "खाता बनाएँ" : "Create workspace account")}
             </button>
           </form>
 
           <div className="auth-footer-prompt">
-            <span>Already have an account?</span>
-            <Link href="/login" className="auth-alt-link">
-              Sign in
-            </Link>
+            <span>{hi ? "पहले से खाता है?" : "Already have an account?"}</span>
+            <Link href="/login" className="auth-alt-link">{hi ? "साइन इन करें" : "Sign in"}</Link>
           </div>
         </div>
       </div>

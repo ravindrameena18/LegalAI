@@ -4,12 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
+import { useLanguage } from "@/lib/language-context";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { resolveSafeReturnPath } from "@/lib/safe-return-path";
 
 function LoginForm() {
   const router = useRouter();
+  const {isHindi: hi} = useLanguage();
   const [from] = useState(() => {
     const origin = typeof window === "undefined" ? "http://legalai.invalid" : window.location.origin;
     const requestedPath = typeof window === "undefined"
@@ -41,12 +43,12 @@ function LoginForm() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setFormError("Email address is required.");
+      setFormError((hi ? "ईमेल लिखें।" : "Email address is required."));
       return;
     }
 
     if (!password) {
-      setFormError("Password is required.");
+      setFormError((hi ? "पासवर्ड लिखें।" : "Password is required."));
       return;
     }
 
@@ -75,9 +77,9 @@ function LoginForm() {
     <div className="auth-card-container">
       <div className="auth-surface-card">
         <div className="auth-header">
-          <span className="eyebrow">Secure Access</span>
-          <h1>Sign in to LegalAI</h1>
-          <p>Access your confidential legal document intelligence workspace.</p>
+
+          <h1>{hi ? "LegalAI में साइन इन करें" : "Sign in to LegalAI"}</h1>
+          <p>{hi ? "अपने दस्तावेज़ और चैट खोलें।" : "Pick up where you left off."}</p>
         </div>
 
         {activeError && (
@@ -89,13 +91,13 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
           <div className="form-group">
-            <label htmlFor="email">Work Email</label>
+            <label htmlFor="email">{hi ? "ईमेल" : "Work Email"}</label>
             <input
               id="email"
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="lawyer@firm.com"
+              placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isSubmitting || isLoading}
@@ -104,7 +106,7 @@ function LoginForm() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{hi ? "पासवर्ड" : "Password"}</label>
             <input
               id="password"
               type="password"
@@ -123,15 +125,13 @@ function LoginForm() {
             className="auth-submit-button"
             disabled={isSubmitting || isLoading}
           >
-            {isSubmitting ? "Signing in..." : "Sign in to workspace"}
+            {isSubmitting ? (hi ? "साइन इन हो रहा है…" : "Signing in...") : (hi ? "साइन इन करें" : "Sign in to workspace")}
           </button>
         </form>
 
         <div className="auth-footer-prompt">
-          <span>Don&apos;t have an account?</span>
-          <Link href="/register" className="auth-alt-link">
-            Create account
-          </Link>
+          <span>{hi ? "नए उपयोगकर्ता हैं?" : "New to LegalAI?"}</span>
+          <Link href="/register" className="auth-alt-link">{hi ? "खाता बनाएँ" : "Create account"}</Link>
         </div>
       </div>
     </div>

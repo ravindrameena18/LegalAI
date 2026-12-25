@@ -114,8 +114,8 @@ describe("SettingsModal Component", () => {
     const darkBtn = screen.getByRole("radio", { name: "Dark" });
     const navyBtn = screen.getByRole("radio", { name: "Dark Navy" });
 
-    // Initial default is dark-navy
-    expect(navyBtn).toHaveAttribute("aria-checked", "true");
+    // Initial default is light
+    expect(lightBtn).toHaveAttribute("aria-checked", "true");
 
     // Click Light
     fireEvent.click(lightBtn);

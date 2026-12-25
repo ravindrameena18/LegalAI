@@ -11,7 +11,7 @@ export interface ThemeContextType {
 }
 
 export const THEME_STORAGE_KEY = "legalai-theme";
-export const DEFAULT_THEME: Theme = "dark-navy";
+export const DEFAULT_THEME: Theme = "light";
 export const SUPPORTED_THEMES: readonly Theme[] = ["light", "dark", "dark-navy"] as const;
 
 const ThemeContext = createContext<ThemeContextType | null>(null);

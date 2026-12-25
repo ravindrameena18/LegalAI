@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { DocumentRow } from "@/components/document-row";
-import { PlusIcon, SearchIcon, SparklesIcon, UploadCloudIcon } from "@/components/icons";
+import { SearchIcon, UploadCloudIcon, XIcon } from "@/components/icons";
 import { PasswordPromptModal } from "@/components/password-prompt-modal";
 import { useAuth } from "@/lib/auth-context";
 import { useLanguage } from "@/lib/language-context";
@@ -16,7 +15,6 @@ import {
   deleteDocument,
   getDocumentDownloadUrl,
   listDocuments,
-  triggerDocumentAnalysis,
   uploadDocument,
   type DocumentDetail,
   type DocumentItem,
@@ -24,7 +22,9 @@ import {
 
 export default function DocumentsPage() {
   const { user } = useAuth();
-  const { language, t } = useLanguage();
+  const { isHindi } = useLanguage();
+  const canAnalyze = user?.role === "LAWYER" || user?.role === "ADMIN";
+  const [dragging, setDragging] = useState(false);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -104,19 +104,18 @@ export default function DocumentsPage() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    event.target.value = "";
+  const handleUpload = async (file?: File) => {
+    if (!file || isUploading) return;
+    setSuccessMessage(null);
 
     const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
     if (![".pdf", ".docx", ".txt"].includes(ext)) {
-      setError(`Unsupported file format '${ext}'. Please choose a PDF, DOCX, or TXT document.`);
+      setError(isHindi ? "PDF, DOCX या TXT फ़ाइल चुनें।" : `Unsupported file format '${ext}'. Please choose a PDF, DOCX, or TXT document.`);
       return;
     }
 
     if (file.size > 25 * 1024 * 1024) {
-      setError("File exceeds the 25 MB maximum size limit.");
+      setError(isHindi ? "फ़ाइल का आकार 25 MB तक होना चाहिए।" : "File exceeds the 25 MB maximum size limit.");
       return;
     }
 
@@ -125,10 +124,13 @@ export default function DocumentsPage() {
     try {
       const newDoc = await uploadDocument(file);
       setDocuments((prev) => [newDoc, ...prev]);
+      setSearch("");
+      setFilterTab("all");
+      setSortBy("newest");
       if (newDoc.processing_status === "password_required") {
         setPasswordPromptDoc(newDoc);
       } else {
-        setSuccessMessage(`Document "${newDoc.name}" uploaded successfully.`);
+        setSuccessMessage(isHindi ? `“${newDoc.name}” अपलोड हो गया है।` : `Document "${newDoc.name}" uploaded successfully.`);
       }
     } catch (err: unknown) {
       setError(
@@ -148,7 +150,7 @@ export default function DocumentsPage() {
     setDocuments((prev) =>
       prev.map((d) => (d.id === unlockedDoc.id ? { ...d, ...unlockedDoc } : d))
     );
-    setSuccessMessage(`Document "${unlockedDoc.name}" unlocked and processed successfully.`);
+    setSuccessMessage(isHindi ? `“${unlockedDoc.name}” अनलॉक हो गया है।` : `Document "${unlockedDoc.name}" unlocked and processed successfully.`);
   };
 
   const handleAnalyze = (docId: string) => {
@@ -184,7 +186,7 @@ export default function DocumentsPage() {
         }),
       );
 
-      setSuccessMessage("Document deleted successfully.");
+      setSuccessMessage(isHindi ? "दस्तावेज़ हटा दिया गया है।" : "Document deleted successfully.");
       setDeleteTarget(null);
     } catch (err: unknown) {
       setError(
@@ -229,179 +231,152 @@ export default function DocumentsPage() {
         <input
           type="file"
           ref={fileInputRef}
-          onChange={handleFileChange}
+          onChange={(event) => {
+            void handleUpload(event.target.files?.[0]);
+            event.target.value = "";
+          }}
           accept=".pdf,.docx,.txt"
-          style={{ display: "none" }}
-          aria-label="Upload document file input"
+          hidden
+          aria-label={isHindi ? "दस्तावेज़ अपलोड करें" : "Upload document file input"}
         />
 
-        {/* Top Header */}
-        <div className="doc-library-header">
+        <header className="doc-library-header">
           <div>
-            <span className="eyebrow">{language === "hi" ? "दस्तावेज़ इंटेलिजेंस" : "Document Intelligence"}</span>
-            <h1 className="library-title">{language === "hi" ? "दस्तावेज़" : "Documents"}</h1>
-            <p className="library-subtitle">
-              {language === "hi"
-                ? "कानूनी विश्लेषण, जोखिम पहचान और तुलना के लिए दस्तावेज़ प्रबंधित करें।"
-                : "Manage, search, and run Gemini AI analysis across your legal agreements and evidence."}
+            <h1 className="review-title">{isHindi ? "दस्तावेज़" : "Documents"}</h1>
+            <p className="review-subtitle">
+              {isHindi
+                ? "फ़ाइल खोलकर उसके बारे में सवाल पूछें या दो दस्तावेज़ों की तुलना करें।"
+                : "Open a file to ask questions or compare two versions side by side."}
             </p>
           </div>
-
-          <div className="library-header-actions">
-            <button
-              type="button"
-              className="primary-button-modern"
-              onClick={handleUploadClick}
-              disabled={isUploading}
-            >
-              <PlusIcon size={16} />
-              <span>
-                {isUploading
-                  ? (language === "hi" ? "अपलोड हो रहा है..." : "Uploading...")
-                  : (language === "hi" ? "दस्तावेज़ अपलोड करें" : "Upload Document")}
-              </span>
+          {documents.length > 0 && (
+            <button className="review-primary" type="button" onClick={handleUploadClick} disabled={isUploading}>
+              <UploadCloudIcon size={18} />
+              {isUploading ? (isHindi ? "अपलोड हो रहा है…" : "Uploading…") : (isHindi ? "दस्तावेज़ अपलोड करें" : "Upload document")}
             </button>
-          </div>
-        </div>
+          )}
+        </header>
 
-        {/* Banners */}
         {noticeMessage && (
-          <div className="auth-error-banner" role="status" style={{ backgroundColor: "#2d2417", borderColor: "#78561d", color: "#f8e3a2" }}>
+          <div className="review-alert" role="status">
             <span>{noticeMessage}</span>
-            <button type="button" className="dismiss-btn" onClick={() => setNoticeMessage(null)}>
-              ×
+            <button type="button" aria-label={isHindi ? "बंद करें" : "Dismiss notice"} onClick={() => setNoticeMessage(null)}>
+              <XIcon />
             </button>
           </div>
         )}
-        {error && (
-          <div className="auth-error-banner" role="alert">
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <div className="review-alert" role="alert">{error}</div>}
         {successMessage && (
-          <div className="upload-success-banner" role="status">
+          <div className="review-alert" role="status">
             <span>{successMessage}</span>
-            <button type="button" className="dismiss-btn" onClick={() => setSuccessMessage(null)}>
-              ×
+            <button type="button" aria-label={isHindi ? "बंद करें" : "Dismiss message"} onClick={() => setSuccessMessage(null)}>
+              <XIcon />
             </button>
           </div>
         )}
 
-        {/* Search & Filter Toolbar */}
-        <div className="doc-library-toolbar">
-          <div className="toolbar-search-wrap">
-            <SearchIcon size={15} className="toolbar-search-icon" />
-            <input
-              type="text"
-              placeholder={language === "hi" ? "नाम से दस्तावेज़ खोजें..." : "Search documents by name..."}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="toolbar-search-input"
-            />
-            {search && (
-              <button
-                type="button"
-                className="clear-search-btn"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          {/* Filter tabs */}
-          <div className="toolbar-filter-tabs">
-            <button
-              type="button"
-              className={`filter-tab ${filterTab === "all" ? "active" : ""}`}
-              onClick={() => setFilterTab("all")}
-            >
-              {language === "hi" ? "सभी" : "All"} ({documents.length})
-            </button>
-            <button
-              type="button"
-              className={`filter-tab ${filterTab === "pdf" ? "active" : ""}`}
-              onClick={() => setFilterTab("pdf")}
-            >
-              PDF
-            </button>
-            <button
-              type="button"
-              className={`filter-tab ${filterTab === "docx" ? "active" : ""}`}
-              onClick={() => setFilterTab("docx")}
-            >
-              DOCX
-            </button>
-            <button
-              type="button"
-              className={`filter-tab ${filterTab === "ready" ? "active" : ""}`}
-              onClick={() => setFilterTab("ready")}
-            >
-              {language === "hi" ? "तैयार" : "Ready"}
-            </button>
-          </div>
-
-          {/* Sort Selector */}
-          <div className="toolbar-sort-wrap">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "name")}
-              className="toolbar-sort-select"
-              aria-label="Sort documents"
-            >
-              <option value="newest">{language === "hi" ? "नवीनतम पहले" : "Newest first"}</option>
-              <option value="oldest">{language === "hi" ? "पुरातन पहले" : "Oldest first"}</option>
-              <option value="name">{language === "hi" ? "वर्णानुक्रम (A-Z)" : "Alphabetical"}</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Documents Content */}
         {isLoading ? (
-          <div className="doc-loading-state">
+          <div className="doc-loading-state" role="status">
             <span className="upload-spinner" />
-            <p>{language === "hi" ? "दस्तावेज़ लोड हो रहे हैं..." : "Loading document library..."}</p>
+            <p>{isHindi ? "दस्तावेज़ लोड हो रहे हैं…" : "Loading your documents…"}</p>
           </div>
-        ) : filteredDocuments.length === 0 ? (
-          <div className="doc-empty-state">
-            <div className="empty-icon">📄</div>
-            <h3>
-              {search
-                ? (language === "hi" ? "कोई मेल खाता दस्तावेज़ नहीं मिला" : "No matching documents")
-                : (language === "hi" ? "कोई दस्तावेज़ नहीं मिला" : "No documents found")}
-            </h3>
-            <p>
-              {search
-                ? (language === "hi" ? `"${search}" से कोई दस्तावेज़ मेल नहीं खाता।` : `No documents matched "${search}". Try adjusting your search query or filter.`)
-                : (language === "hi" ? "शुरू करने के लिए PDF, DOCX या TXT प्रारूप में अनुबंध या समझौते अपलोड करें।" : "Upload contracts, NDAs, or agreements in PDF, DOCX, or TXT format to begin.")}
-            </p>
-            {!search && (
-              <button
-                type="button"
-                className="primary-button-modern"
-                onClick={handleUploadClick}
-                style={{ margin: "0 auto" }}
-              >
-                <PlusIcon size={16} />
-                <span>{language === "hi" ? "पहला दस्तावेज़ अपलोड करें" : "Upload First Document"}</span>
-              </button>
-            )}
-          </div>
+        ) : !documents.length ? (
+          <button
+            type="button"
+            className="review-dropzone"
+            data-dragging={dragging}
+            disabled={isUploading}
+            onClick={handleUploadClick}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              if (event.dataTransfer.files.length > 1) {
+                setError(isHindi ? "एक बार में एक दस्तावेज़ चुनें।" : "Choose one document at a time.");
+                return;
+              }
+              void handleUpload(event.dataTransfer.files[0]);
+            }}
+          >
+            <span className="review-icon"><UploadCloudIcon size={30} /></span>
+            <strong>{isHindi ? "अपना पहला दस्तावेज़ अपलोड करें" : "Upload your first document"}</strong>
+            <span>{isHindi ? "फ़ाइल यहाँ छोड़ें या अपने डिवाइस से चुनें।" : "Drop a file here or choose one from your device."}</span>
+            <span className="review-primary">
+              {isUploading ? (isHindi ? "अपलोड हो रहा है…" : "Uploading…") : (isHindi ? "फ़ाइल चुनें" : "Choose file")}
+            </span>
+            <small>PDF, DOCX, TXT · {isHindi ? "अधिकतम 25 MB" : "Up to 25 MB"}</small>
+          </button>
         ) : (
-          <div className="doc-library-list">
-            {filteredDocuments.map((doc) => (
-              <DocumentRow
-                key={doc.id}
-                document={doc}
-                onAnalyze={handleAnalyze}
-                onDelete={handleDeleteTrigger}
-                onUnlock={(d) => setPasswordPromptDoc(d)}
-                downloadUrl={getDocumentDownloadUrl(doc.id)}
-                isAnalyzing={analyzingDocId === doc.id}
-              />
-            ))}
-          </div>
+          <>
+            <div className="doc-library-toolbar">
+              <div className="toolbar-search-wrap">
+                <SearchIcon size={18} />
+                <input
+                  type="text"
+                  aria-label={isHindi ? "दस्तावेज़ खोजें" : "Search documents"}
+                  placeholder={isHindi ? "नाम से दस्तावेज़ खोजें…" : "Search documents by name…"}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="toolbar-search-input"
+                />
+                {search && (
+                  <button type="button" className="clear-search-btn" onClick={() => setSearch("")}
+                    aria-label={isHindi ? "खोज हटाएँ" : "Clear search"}>
+                    <XIcon size={16} />
+                  </button>
+                )}
+              </div>
+              <select
+                value={filterTab}
+                onChange={(e) => setFilterTab(e.target.value as typeof filterTab)}
+                aria-label={isHindi ? "दस्तावेज़ फ़िल्टर करें" : "Filter documents"}
+              >
+                <option value="all">{isHindi ? "सभी फ़ाइलें" : "All files"} ({documents.length})</option>
+                <option value="pdf">PDF</option>
+                <option value="docx">DOCX</option>
+                <option value="txt">TXT</option>
+                <option value="ready">{isHindi ? "तैयार" : "Ready"}</option>
+                <option value="processing">{isHindi ? "प्रक्रिया जारी" : "Processing"}</option>
+              </select>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                aria-label={isHindi ? "क्रम चुनें" : "Sort documents"}
+              >
+                <option value="newest">{isHindi ? "नवीनतम पहले" : "Newest first"}</option>
+                <option value="oldest">{isHindi ? "पुराने पहले" : "Oldest first"}</option>
+                <option value="name">{isHindi ? "नाम के अनुसार" : "Alphabetical"}</option>
+              </select>
+            </div>
+            {filteredDocuments.length === 0 ? (
+              <div className="doc-empty-state">
+                <span className="review-icon"><SearchIcon size={26} /></span>
+                <h3>{isHindi ? "कोई मेल खाता दस्तावेज़ नहीं मिला" : "No matching documents"}</h3>
+                <p>{isHindi ? "दूसरे नाम से खोजें या फ़िल्टर हटाएँ।" : "Try another name or clear the filter."}</p>
+                <button type="button" className="review-secondary" onClick={() => { setSearch(""); setFilterTab("all"); }}>
+                  {isHindi ? "सभी दस्तावेज़ दिखाएँ" : "Show all documents"}
+                </button>
+              </div>
+            ) : (
+              <div className="doc-library-list">
+                {filteredDocuments.map((doc) => (
+                  <DocumentRow
+                    key={doc.id}
+                    document={doc}
+                    onAnalyze={canAnalyze ? handleAnalyze : undefined}
+                    onDelete={handleDeleteTrigger}
+                    onUnlock={setPasswordPromptDoc}
+                    downloadUrl={getDocumentDownloadUrl(doc.id)}
+                    isAnalyzing={analyzingDocId === doc.id}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
 

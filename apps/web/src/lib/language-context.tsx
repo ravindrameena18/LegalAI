@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { translate, type SupportedLanguage, type TranslationKey } from "./translations";
 
 export type LanguageCode = SupportedLanguage;
@@ -54,8 +54,11 @@ function getInitialLanguage(): LanguageCode {
   return DEFAULT_LANGUAGE;
 }
 
+const subscribeToHydration = () => () => {};
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<LanguageCode>(getInitialLanguage);
+  const [savedLanguage, setLanguageState] = useState<LanguageCode>(getInitialLanguage);
+  const language = useSyncExternalStore(subscribeToHydration, () => savedLanguage, () => DEFAULT_LANGUAGE);
 
   const applyLanguageToDom = (lang: LanguageCode) => {
     if (typeof document === "undefined") return;
@@ -79,7 +82,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Sync on mount and listen to cross-tab / window changes
   useEffect(() => {
-    applyLanguageToDom(language);
+    applyLanguageToDom(savedLanguage);
 
     const handleStorage = (e: StorageEvent) => {
       if (e.key === LANGUAGE_STORAGE_KEY && e.newValue) {
@@ -105,7 +108,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("legalai:language-changed", handleCustomChange);
     };
-  }, [language]);
+  }, [savedLanguage]);
 
   const languageLabel: LanguageLabel = language === "hi" ? "हिंदी (Hindi)" : "English (US)";
   const isHindi = language === "hi";

@@ -15,14 +15,14 @@ describe("ThemeContext & ThemeProvider", () => {
     document.documentElement.style.removeProperty("color-scheme");
   });
 
-  test("defaults to 'dark-navy' when localStorage has no theme saved", () => {
+  test("defaults to 'light' when localStorage has no theme saved", () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => <ThemeProvider>{children}</ThemeProvider>,
     });
 
-    expect(result.current.theme).toBe("dark-navy");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark-navy");
-    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(result.current.theme).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
   });
 
   test("initializes from valid theme in localStorage ('light')", () => {
@@ -49,15 +49,15 @@ describe("ThemeContext & ThemeProvider", () => {
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
-  test("falls back to 'dark-navy' if an unknown theme string is in localStorage", () => {
+  test("falls back to 'light' if an unknown theme string is in localStorage", () => {
     window.localStorage.setItem("legalai-theme", "invalid-theme-value");
 
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => <ThemeProvider>{children}</ThemeProvider>,
     });
 
-    expect(result.current.theme).toBe("dark-navy");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark-navy");
+    expect(result.current.theme).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
   test("setTheme switches theme and updates DOM and localStorage", () => {
@@ -65,7 +65,7 @@ describe("ThemeContext & ThemeProvider", () => {
       wrapper: ({ children }) => <ThemeProvider>{children}</ThemeProvider>,
     });
 
-    expect(result.current.theme).toBe("dark-navy");
+    expect(result.current.theme).toBe("light");
 
     // Switch to Light
     act(() => {
