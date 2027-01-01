@@ -20,6 +20,31 @@ const themeColors = new Map([
 
 const defaultWindowBounds = { width: 1200, height: 850 };
 
+function protectWindow(window) {
+  // Electron excludes the window entirely. Prefer a black rectangle on Windows
+  // so a recording doesn't reveal other windows underneath LegalAI.
+  window.setContentProtection(true);
+  if (process.platform !== "win32") return;
+  try {
+    const user32 = require("koffi").load("user32.dll");
+    const setAffinity = user32.func("int __stdcall SetWindowDisplayAffinity(uintptr_t hwnd, uint32_t affinity)");
+    const WDA_MONITOR = 0x01;
+    const blankCapture = () => {
+      const handle = window.getNativeWindowHandle();
+      const hwnd = handle.length === 8 ? handle.readBigUInt64LE() : handle.readUInt32LE();
+      if (!setAffinity(hwnd, WDA_MONITOR)) {
+        console.warn("LegalAI is using Electron capture exclusion.");
+      }
+    };
+    // Choose the blank mask before the first frame. Chromium also writes
+    // display affinity when it shows the window, so reapply our choice then.
+    blankCapture();
+    window.on("show", blankCapture);
+  } catch (error) {
+    console.warn("LegalAI is using Electron capture exclusion:", error.message);
+  }
+}
+
 function clamp(value, minimum, maximum) {
   return Math.max(minimum, Math.min(value, maximum));
 }
@@ -65,6 +90,7 @@ app.whenReady().then(async () => {
   };
   const window = new BrowserWindow({
     ...initialBounds,
+    show: false,
     title: "LegalAI",
     icon: path.join(__dirname, "icon.png"),
     minWidth: 540,
@@ -76,6 +102,7 @@ app.whenReady().then(async () => {
       sandbox: true
     }
   });
+  protectWindow(window);
   let normalBounds = { ...initialBounds };
   let wasMaximized = savedWindowState?.maximized ?? false;
   let wasFullScreen = savedWindowState?.fullScreen ?? false;
@@ -125,6 +152,7 @@ app.whenReady().then(async () => {
   });
   if (savedWindowState?.fullScreen) window.setFullScreen(true);
   else if (savedWindowState?.maximized) window.maximize();
+  window.show();
 
   const page = new WebContentsView({
     webPreferences: {

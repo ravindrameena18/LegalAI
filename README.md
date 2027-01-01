@@ -7,6 +7,7 @@ LegalAI is a web workspace for reviewing legal documents. It supports document u
 - `apps/web` — Next.js 16 and React web application.
 - `services/api` — FastAPI API, SQLAlchemy data layer, authentication, document processing, research, and tests.
 - `apps/android` — Android WebView wrapper.
+- `apps/desktop` — Windows Electron wrapper.
 - `.github/workflows/app-release.yml` — release workflow for Android and Windows desktop builds.
 
 The API uses the configured database and storage providers. See `.env.example` for the supported setting names. Keep real `.env` files and credentials out of source control.
@@ -56,7 +57,16 @@ npm run build
 
 ## Native builds
 
-The release workflow creates Android and Windows artifacts. It requires a deployed HTTPS site URL and signing configuration and also publishes releases. Review the workflow and supply its required secrets before using it. Local Android and Windows builds were not verified as part of the source checks.
+The release workflow creates Android and Windows artifacts. It requires a deployed HTTPS site URL and signing configuration and also publishes releases. Review the workflow and supply its required secrets before using it.
+
+### Screen capture checks
+
+Use a test account or the sign-in screen. Take a screenshot and record a short video with LegalAI open in each packaged app.
+
+- Android should block the screenshot or blank the app area. Confirm the recording hides the WebView, including after rotation. The activity and app update dialogs use `FLAG_SECURE`.
+- On Windows, put a distinct colored window behind LegalAI. Check that the app area is black in captures before and after maximizing and restoring. If Windows cannot apply `WDA_MONITOR`, Electron requests capture exclusion, which may show the window behind LegalAI.
+
+These controls depend on OS support. They cover the native app windows. Browser tabs, system file pickers, external cameras and capture tools that bypass OS protections are outside their scope.
 
 ## Legal notice
 

@@ -124,6 +124,7 @@ public final class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         applyAppTheme("dark-navy");
         browser = new WebView(this);
         browser.setBackgroundColor(0xff0e131e);

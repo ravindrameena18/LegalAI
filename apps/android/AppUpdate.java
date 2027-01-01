@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.WindowManager;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -125,24 +126,29 @@ final class AppUpdate {
             .setContentIntent(openApp).setAutoCancel(true).build());
     }
 
+    // Dialogs have their own windows and need protection before the first frame.
+    private static void showSecureDialog(AlertDialog.Builder builder) {
+        AlertDialog dialog = builder.create();
+        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.show();
+    }
+
     static void offerInstall(Activity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        new AlertDialog.Builder(activity).setTitle("LegalAI update ready")
+        showSecureDialog(new AlertDialog.Builder(activity).setTitle("LegalAI update ready")
             .setMessage("Install the latest version, or continue using this version.")
             .setNegativeButton("Later", null)
-            .setPositiveButton("Install", (dialog, which) -> install(activity))
-            .show();
+            .setPositiveButton("Install", (dialog, which) -> install(activity)));
     }
 
     static void install(Activity activity) {
         if (Build.VERSION.SDK_INT >= 26 && !activity.getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(activity).setTitle("Allow LegalAI updates")
+            showSecureDialog(new AlertDialog.Builder(activity).setTitle("Allow LegalAI updates")
                 .setMessage("Allow installs from LegalAI in Android settings to continue.")
                 .setNegativeButton("Later", null)
                 .setPositiveButton("Settings", (dialog, which) -> activity.startActivityForResult(
                     new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.getPackageName())),
-                    INSTALL_PERMISSION))
-                .show();
+                    INSTALL_PERMISSION)));
             return;
         }
         activity.startActivity(new Intent(Intent.ACTION_VIEW)

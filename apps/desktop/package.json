@@ -5,7 +5,8 @@
   "description": "LegalAI desktop app",
   "main": "main.cjs",
   "dependencies": {
-    "electron-updater": "6.8.11"
+    "electron-updater": "6.8.11",
+    "koffi": "3.6.0"
   },
   "devDependencies": {
     "electron": "45.6.1",
